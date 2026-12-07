@@ -1,9 +1,11 @@
 "use client";
 
+import clsx from "clsx";
 import type { Route } from "next";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import type { Locale } from "@/lib/i18n";
+import { useScrolled } from "@/lib/use-scrolled";
 import type { Dictionary } from "@/types/dictionary";
 import { Magnetic } from "../motion/magnetic";
 import { useScrollTo } from "../providers/smooth-scroll";
@@ -24,11 +26,16 @@ interface HeaderProps {
 }
 
 /**
- * Header fixo com mix-blend-difference: continua legível sobre o fundo
- * escuro, sobre o papel claro do capítulo Vellum e sobre as partículas.
+ * Header fixo. No topo usa mix-blend-difference (legível sobre qualquer fundo);
+ * depois de rolar ganha uma barra sólida para o conteúdo não passar por baixo
+ * do texto. Sólida e não com blur: o backdrop-filter sobre o canvas de
+ * partículas seria recalculado a cada frame.
  */
 export function Header({ lang, dict, page }: HeaderProps) {
   const [open, setOpen] = useState(false);
+  const scrolled = useScrolled();
+  // com o menu aberto a cortina já cobre tudo: a barra some
+  const solid = scrolled && !open;
   const scrollTo = useScrollTo();
   const close = useCallback(() => setOpen(false), []);
   const home = `/${lang}` as Route;
@@ -44,8 +51,18 @@ export function Header({ lang, dict, page }: HeaderProps) {
         {dict.nav.skipToContent}
       </a>
 
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-[160] text-white mix-blend-difference">
-        <div className="container-editorial flex items-center justify-between py-5 md:py-7">
+      <header
+        className={clsx(
+          "pointer-events-none fixed inset-x-0 top-0 z-[160] border-b text-white transition-[background-color,border-color] duration-500",
+          solid ? "pointer-events-auto border-line bg-background/95" : "border-transparent mix-blend-difference",
+        )}
+      >
+        <div
+          className={clsx(
+            "container-editorial flex items-center justify-between transition-[padding] duration-500 ease-expo",
+            solid ? "py-3.5 md:py-4" : "py-5 md:py-7",
+          )}
+        >
           <Magnetic strength={0.25}>
             {isHome ? (
               <button

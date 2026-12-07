@@ -126,7 +126,7 @@ export function ProjectList({ items, cta, lang }: ProjectListProps) {
                 >
                   <Image
                     src={project.gallery[0]}
-                    alt=""
+                    alt={`${project.title} — ${project.summary}`}
                     fill
                     sizes="(min-width: 768px) 30vw, 100vw"
                     className="object-cover object-left-top"
