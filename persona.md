@@ -86,14 +86,16 @@ Mobile (< 768px), `prefers-reduced-motion` ou sem WebGL2: **sem palco** (Three n
 - `providers/smooth-scroll.tsx` — `ReactLenis` (root) no ticker do GSAP; `useScrollTo`, `useScrollLock`. Reduced-motion → scroll nativo. `providers/hash-scroll.tsx` corrige âncoras depois que os pins existem.
 - `loader.tsx` + `lib/intro.ts` — loader "TS." (DrawSVG) cujo logo vira partículas no mesmo lugar e viaja até o hero (`stage.intro`); fases `loading → handoff → done`.
 - `motion/reveal.tsx` (`SplitReveal`, `MaskReveal`, `FadeReveal` — reversíveis; `data-reveal` + `html.js` evitam flash), `motion/magnetic.tsx`, `motion/counter.tsx`.
-- `ui/header.tsx` (mix-blend-difference), `ui/menu.tsx` (cortina + preview 3D + focus trap), `ui/cursor.tsx` (`data-cursor="view|open|drag|visit"`), `ui/progress-hud.tsx`, `ui/language-switcher.tsx`, `ui/icons.tsx` (GitHub/LinkedIn próprios — lucide v1 removeu marcas).
+- `ui/header.tsx` (mix-blend-difference no topo; ao rolar vira faixa sólida via `lib/use-scrolled.ts` para não sobrepor conteúdo; CTA "Quero um site" → `/sites`), `ui/menu.tsx` (cortina + preview 3D + focus trap), `ui/cursor.tsx` (`data-cursor="view|open|drag|visit"`), `ui/progress-hud.tsx`, `ui/language-switcher.tsx`, `ui/icons.tsx` (GitHub/LinkedIn próprios — lucide v1 removeu marcas).
 - `lib/gsap.ts` registra ScrollTrigger, SplitText, DrawSVG, ScrambleText e `useGSAP`: **sempre importar daqui**. `lib/media.ts` — capacidades (`useStageEnabled`, reduced-motion, WebGL2). `lib/brand.ts` — geometria dos logos (fonte única para SVG e partículas).
 
 ### i18n & rotas
 
 - Locales `pt` (default), `en`, `es` — `lib/i18n.ts`. `types/dictionary.ts` deriva o schema do `pt.json` e **falha a compilação** se `en`/`es` divergirem (`DictionaryParity`).
 - `proxy.ts` (ex-middleware): cookie `NEXT_LOCALE` → `Accept-Language` → default; `MAINTENANCE_MODE=true` → `/{locale}/maintenance`.
-- O root layout é `app/[lang]/layout.tsx` (`<html lang>` estático; tudo SSG). Rotas: `/[lang]`, `/[lang]/projetos` (lista compartilhável de todos os projetos), `/[lang]/projetos/[slug]` (case studies), `/[lang]/briefing` (página comercial; o formulário é o Google Forms em `BRIEFING_FORM_URL`, aberto em nova aba; CTAs no header, no menu e no fim de cada case), `/[lang]/maintenance`, `/[lang]/opengraph-image`, `sitemap.ts`, `robots.ts`.
+- O root layout é `app/[lang]/layout.tsx` (`<html lang>` estático; tudo SSG). As classes de variável do next/font ficam no `<html>` (no `<body>` os tokens `--font-*` do `@theme`, definidos em `:root`, não resolviam e o site inteiro caía na fonte do sistema — corrigido em 2026-12-07).
+- Grupos de rota: `(portfolio)` (home, `/projetos`, `/projetos/[slug]`, `/maintenance`; layout com Lenis + cursor) e `(sales)` (`/sites` — página de vendas — e `/privacidade`; layout leve sem GSAP/Lenis/Three, header/rodapé próprios, consentimento e tracker). `/[lang]/briefing` → 301 para `/[lang]/sites` (`redirects` no `next.config.ts`). Também: `/[lang]/opengraph-image`, `/[lang]/sites/opengraph-image`, `sitemap.ts`, `robots.ts`.
+- **Página de vendas:** todo o texto (pt/en/es), preços, prazos, cases, depoimentos e número de WhatsApp vivem em `content/sites.ts` (não nos dicionários). Campo `null` com `TODO:` esconde o componente correspondente — nunca inventar número/depoimento. `lib/sales/` tem WhatsApp (`buildWhatsAppLink`), analytics (`track`, UTMs em sessionStorage, `?debug_track=1`) e formatação. Tracking por delegação (`data-track*`); GA4/Pixel só com env var + consentimento. Animações só em CSS (`.sales-reveal`, scroll-driven). Links para o portfólio usam `prefetch={false}` (senão o prefetch puxa GSAP/Lenis/Three).
 - View Transitions (React 19.3): `transitionTypes={["nav-forward"]}` / `["nav-back"]` nos links; morph `project-{slug}` da prévia para o hero do case.
 - **Toda string visível vai nos 3 dicionários**, com tradução real.
 
@@ -110,7 +112,7 @@ Feito em 2026-10-21: palco 3D, fim dos jogos (Army/Thomson cinematográficos), c
 
 ## 4. Stack atual (instalada em `package.json`, versões exatas)
 
-Next 16.4.2 (App Router, Turbopack, `typedRoutes`, `proxy.ts`) · React 19.3.1 · TypeScript 6.0.3 · Tailwind 4.3.3 (CSS-first, `@theme`) · GSAP 3.15.0 + `@gsap/react` 2.1.2 · Lenis 1.3.27 (`lenis/react`) · Three 0.186.1 · @react-three/fiber 9.8.2 · @react-three/drei 10.7.9 · d3-force 3.0.0 · lucide-react 1.61.0 · clsx · ESLint 9.39 (flat config) + Prettier 3.9 (`printWidth: 120`). Sem Framer Motion: toda a animação é GSAP.
+Next 16.5.0 (App Router, Turbopack, `typedRoutes`, `proxy.ts`) · React 19.3.1 · TypeScript 6.0.3 · Tailwind 4.3.3 (CSS-first, `@theme`) · GSAP 3.15.0 + `@gsap/react` 2.1.2 · Lenis 1.3.27 (`lenis/react`) · Three 0.186.1 · @react-three/fiber 9.8.2 · @react-three/drei 10.7.9 · d3-force 3.0.0 · lucide-react 1.61.0 · clsx · ESLint 9.39 (flat config) + Prettier 3.9 (`printWidth: 120`). Sem Framer Motion: toda a animação é GSAP.
 
 ## 5. Convenções de código
 
@@ -130,11 +132,11 @@ Next 16.4.2 (App Router, Turbopack, `typedRoutes`, `proxy.ts`) · React 19.3.1 �
 
 ## 6. Radar Tecnológico (atualizar sempre)
 
-> Versões conferidas via `npm view` em **2026-10-21** (migração concluída no mesmo dia). Antes de usar, reconfirme.
+> Versões conferidas via `npm view` em **2026-10-21** (migração concluída no mesmo dia); next/eslint-config-next/@types/react/lighthouse reconferidos em **2026-12-07**. Antes de usar, reconfirme.
 
 | Lib | Instalada | Última estável | Nota |
 |-----|-----------|----------------|------|
-| next | **16.4.2** | 16.4.2 | Turbopack padrão; `proxy.ts` roda em Node (sem edge); `next lint` removido (ESLint CLI); `PageProps<"/rota">`/`LayoutProps` globais via `next typegen`; `images.qualities` padrão `[75]` |
+| next | **16.5.0** | 16.5.0 (2026-12-07) | `next/image`: `preload` substituiu `priority` (usamos `loading="eager"` + `fetchPriority`); `redirects` com `statusCode: 301` (`permanent` dá 308) rodam antes do `proxy.ts`. Turbopack padrão; `proxy.ts` roda em Node (sem edge); `next lint` removido (ESLint CLI); `PageProps<"/rota">`/`LayoutProps` globais via `next typegen`; `images.qualities` padrão `[75]` |
 | react / react-dom | **19.3.1** | 19.3.1 | `<ViewTransition>` estável (sem flag no Next 16); `<Activity>`, `useEffectEvent` |
 | typescript | **6.0.3** | 7.0.2 | **Ficar no 6.x**: typescript-eslint 8.72 exige `<6.1` (TS 7 não tem a API JS). `baseUrl` deprecado; `types` padrão `[]` (declarar `["node"]`) |
 | eslint | **9.39.5** | 10.13.0 | eslint-plugin-react/import/jsx-a11y ainda sem suporte ao 10. Flat config via `eslint-config-next/core-web-vitals` + `/typescript`; inclui regras do React Compiler (`react-hooks/immutability`) |
@@ -147,6 +149,10 @@ Next 16.4.2 (App Router, Turbopack, `typedRoutes`, `proxy.ts`) · React 19.3.1 �
 | lenis | **1.3.27** | 1.3.27 | `lenis/react` (`ReactLenis root`, `useLenis`); opções `autoRaf: false` (ticker do GSAP), `anchors`, `stopInertiaOnNavigate`; `scrollTo(..., { force })` ignora `stop()` |
 | d3-force | **3.0.0** | 3.0.0 | Substitui o `d3` inteiro; `randomSource` com PRNG semeado → layout determinístico (arredondar para 4 casas evita mismatch de hidratação) |
 | lucide-react | **1.61.0** | 1.61.0 | v1 **removeu ícones de marca** (GitHub/LinkedIn → SVG próprio em `ui/icons.tsx`) |
+| eslint-config-next | **16.5.0** | 16.5.0 (2026-12-07) | Acompanha a versão do Next |
+| @types/react | **19.3.3** | 19.3.3 (2026-12-07) | — |
+| resend | — | 6.42.0 (2026-12-07) | Avaliado para o formulário de /sites e **não usado** (decisão do dono): o form abre WhatsApp/mailto com o resumo |
+| lighthouse | — (npx) | 13.7.0 (2026-12-07) | `npx lighthouse@13.7.0 <url> --chrome-flags="--headless=new"`; nova categoria `agentic-browsing` |
 | motion (ex-framer-motion) | — (removido) | 14.5.0 | Não usado: um só motor de animação (GSAP) |
 | @react-three/postprocessing / postprocessing | — | 3.2.1 / 6.39.5 | Candidato para bloom sutil nas partículas (medir custo antes) |
 | ogl | — | 1.0.11 | Alternativa ultraleve ao Three para shader fullscreen |

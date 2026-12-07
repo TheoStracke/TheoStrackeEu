@@ -28,20 +28,40 @@ npm run typecheck
 npm run build
 ```
 
-Requer Node 20.9+. Variáveis opcionais: `NEXT_PUBLIC_SITE_URL` e `MAINTENANCE_MODE=true` (redireciona para `/{locale}/maintenance`).
+Requer Node 20.9+. Variáveis opcionais:
+
+| Variável                    | Efeito                                                                                     |
+| --------------------------- | ------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`      | URL canônica (metadata, sitemap, JSON-LD)                                                  |
+| `MAINTENANCE_MODE=true`     | redireciona tudo para `/{locale}/maintenance`                                              |
+| `NEXT_PUBLIC_GA_ID`         | GA4 na página de vendas — só carrega depois do consentimento                               |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Pixel na página de vendas — idem                                                      |
+
+Sem `NEXT_PUBLIC_GA_ID` nem `NEXT_PUBLIC_META_PIXEL_ID`, o banner de cookies nem aparece. Para conferir os eventos sem ferramenta nenhuma, abra a página com `?debug_track=1` e veja o console.
+
+## Página de vendas (`/[lang]/sites`)
+
+Todo o conteúdo editável — número de WhatsApp, preços, prazos, cases, depoimentos e o texto nos 3 idiomas — fica em [`content/sites.ts`](./content/sites.ts). Campos `null` marcados com `TODO:` escondem o trecho correspondente da página (ex.: sem número de WhatsApp, os botões de WhatsApp somem e o formulário envia por e-mail; sem depoimentos, a seção não aparece). Nada de número inventado: preencha só com dado real.
+
+`/[lang]/briefing` redireciona (301) para `/[lang]/sites`.
 
 ## Estrutura
 
 ```
 app/
-  [lang]/              layout raiz (html/fontes/metadata), home, case studies, manutenção, OG
+  [lang]/              layout raiz (html/fontes/metadata) e OG
+    (portfolio)/       home, case studies e manutenção (Lenis + cursor)
+    (sales)/           /sites (página de vendas) e /privacidade
   components/
     chapters/          um componente por capítulo
+    sales/             seções, formulário, dock de conversão, consentimento
     stage/             canvas R3F + campo de partículas
     motion/            SplitReveal, MaskReveal, FadeReveal, Magnetic, Counter
     providers/         Lenis + GSAP ticker, âncoras
     ui/                header, menu, cursor, HUD, ícones
+content/sites.ts       conteúdo da página de vendas (pt/en/es)
 lib/
+  sales/               WhatsApp, analytics (UTM + eventos), formatação
   stage/               formas, layouts (keyframes), shaders, store
   gsap.ts, media.ts, brand.ts, chapters.ts, i18n.ts, skills-layout.ts
 dictionaries/          pt.json · en.json · es.json
