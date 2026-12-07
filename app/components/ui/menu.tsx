@@ -17,8 +17,8 @@ interface MenuProps {
   dict: Dictionary["nav"];
   /** no case study não há capítulos na página: links levam à home */
   homeHref: string | null;
-  /** destaque comercial no fim do menu (omitido na própria página de briefing) */
-  briefing: { href: string; label: string } | null;
+  /** destaque comercial no fim do menu: leva à página de vendas (/sites) */
+  sales: { href: string; label: string };
 }
 
 /**
@@ -26,7 +26,7 @@ interface MenuProps {
  * sua máscara. No hover, o palco 3D mostra a forma do capítulo — o menu
  * funciona como um índice "vivo" da narrativa.
  */
-export function Menu({ id, open, onClose, dict, homeHref, briefing }: MenuProps) {
+export function Menu({ id, open, onClose, dict, homeHref, sales }: MenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
@@ -159,23 +159,21 @@ export function Menu({ id, open, onClose, dict, homeHref, briefing }: MenuProps)
             })}
           </ol>
 
-          {briefing && (
-            <div className="mt-6 overflow-hidden md:mt-8">
-              <div data-menu-item="">
-                <Link
-                  data-menu-link=""
-                  href={briefing.href as Route}
-                  transitionTypes={["nav-forward"]}
-                  tabIndex={open ? 0 : -1}
-                  onClick={onClose}
-                  className="label group inline-flex items-center gap-4 rounded-full bg-accent py-4 pl-7 pr-5 text-background"
-                >
-                  {briefing.label}
-                  <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-45" />
-                </Link>
-              </div>
+          <div className="mt-6 overflow-hidden md:mt-8">
+            <div data-menu-item="">
+              <Link
+                data-menu-link=""
+                href={sales.href as Route}
+                transitionTypes={["nav-forward"]}
+                tabIndex={open ? 0 : -1}
+                onClick={onClose}
+                className="label group inline-flex items-center gap-4 rounded-full bg-accent py-4 pl-7 pr-5 text-background"
+              >
+                {sales.label}
+                <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-45" />
+              </Link>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </>

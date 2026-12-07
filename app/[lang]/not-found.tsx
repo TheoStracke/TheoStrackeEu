@@ -3,7 +3,7 @@ import Link from "next/link";
 import en from "@/dictionaries/en.json";
 import es from "@/dictionaries/es.json";
 import pt from "@/dictionaries/pt.json";
-import { TsLogo } from "../components/ui/icons";
+import { TsLogo } from "@/app/components/ui/icons";
 
 // not-found não recebe params: oferece o caminho de volta nos três idiomas
 const HOME_LINKS = [

@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const languages = (path: string) =>
     Object.fromEntries(i18n.locales.map((locale) => [locale, `${SITE_URL}/${locale}${path}`]));
 
-  const pages = ["", "/projetos", "/briefing", ...ptDictionary.projects.items.map(({ slug }) => `/projetos/${slug}`)];
+  const pages = ["", "/projetos", "/sites", ...ptDictionary.projects.items.map(({ slug }) => `/projetos/${slug}`)];
 
   return pages.flatMap((path) =>
     i18n.locales.map((locale) => ({

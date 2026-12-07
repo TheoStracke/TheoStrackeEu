@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
-import { BriefingInvite } from "@/app/components/briefing-invite";
+import { SalesInvite } from "@/app/components/sales-invite";
 import { Connect } from "@/app/components/chapters/connect";
 import { FadeReveal, SplitReveal } from "@/app/components/motion/reveal";
 import { ProjectList } from "@/app/components/project-list";
@@ -37,7 +37,7 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/projet
       <Header
         lang={lang}
         page="projects"
-        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, briefing: d.briefing }}
+        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, sales: d.sales }}
       />
 
       <ViewTransition enter={PAGE_TRANSITION.enter} exit={PAGE_TRANSITION.exit} default="none">
@@ -66,7 +66,7 @@ export default async function ProjectsPage({ params }: PageProps<"/[lang]/projet
             <ProjectList items={p.items} cta={p.cta} lang={lang} />
           </section>
 
-          <BriefingInvite lang={lang} dict={d.briefing} />
+          <SalesInvite lang={lang} dict={d.sales} />
 
           <Connect dict={d.contact} index="—" />
         </main>

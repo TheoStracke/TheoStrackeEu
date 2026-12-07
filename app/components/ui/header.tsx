@@ -19,10 +19,10 @@ interface HeaderProps {
   lang: Locale;
   dict: Pick<Dictionary, "nav" | "languageSwitcher"> & {
     location: string;
-    briefing: Pick<Dictionary["briefing"], "navCta" | "menuLabel">;
+    sales: Pick<Dictionary["sales"], "navCta" | "menuLabel">;
   };
   /** home tem capítulos na página; nas internas os links voltam para a home */
-  page: "home" | "projects" | "case" | "briefing";
+  page: "home" | "projects" | "case";
 }
 
 /**
@@ -40,7 +40,7 @@ export function Header({ lang, dict, page }: HeaderProps) {
   const close = useCallback(() => setOpen(false), []);
   const home = `/${lang}` as Route;
   const isHome = page === "home";
-  const briefingHref = `/${lang}/briefing` as Route;
+  const salesHref = `/${lang}/sites` as Route;
 
   return (
     <>
@@ -89,15 +89,13 @@ export function Header({ lang, dict, page }: HeaderProps) {
 
           <div className="pointer-events-auto flex items-center gap-3 md:gap-6">
             <LanguageSwitcher current={lang} label={dict.languageSwitcher.label} className="hidden sm:flex" />
-            {page !== "briefing" && (
-              <Link
-                href={briefingHref}
-                transitionTypes={["nav-forward"]}
-                className="label hidden rounded-full bg-white px-4 py-2.5 text-black transition-opacity duration-500 hover:opacity-80 md:block"
-              >
-                {dict.briefing.navCta}
-              </Link>
-            )}
+            <Link
+              href={salesHref}
+              transitionTypes={["nav-forward"]}
+              className="label hidden rounded-full bg-white px-4 py-2.5 text-black transition-opacity duration-500 hover:opacity-80 md:block"
+            >
+              {dict.sales.navCta}
+            </Link>
             <Magnetic strength={0.3}>
               <button
                 type="button"
@@ -127,7 +125,7 @@ export function Header({ lang, dict, page }: HeaderProps) {
         onClose={close}
         dict={dict.nav}
         homeHref={isHome ? null : home}
-        briefing={page === "briefing" ? null : { href: briefingHref, label: dict.briefing.menuLabel }}
+        sales={{ href: salesHref, label: dict.sales.menuLabel }}
       />
       {/* idiomas também ficam acessíveis no mobile, dentro do menu aberto */}
       {open && (

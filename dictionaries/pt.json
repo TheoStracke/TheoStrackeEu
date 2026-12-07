@@ -429,42 +429,14 @@
     "description": "Preparando uma nova versão. O sistema estará de volta em breve.",
     "note": "Obrigado pela paciência."
   },
-  "briefing": {
-    "metaTitle": "Briefing — Criação de site",
-    "metaDescription": "Quer um site portfólio com movimento, performance e personalidade? Comece pelo briefing.",
+  "sales": {
     "navCta": "Quero um site",
-    "menuLabel": "Criar meu site",
-    "eyebrow": "Briefing",
-    "title": "Vamos criar o seu site.",
-    "lead": "Sites portfólio com a mesma atenção a detalhe, movimento e performance deste aqui. Tudo começa por um briefing: conte quem você é, para quem fala e onde quer chegar.",
-    "stepsTitle": "Como funciona",
-    "steps": [
-      {
-        "title": "Briefing",
-        "text": "Você responde ao formulário com seu objetivo, público, referências e estilo."
-      },
-      {
-        "title": "Proposta",
-        "text": "Analiso as respostas e retorno com escopo, prazo e investimento."
-      },
-      {
-        "title": "Criação",
-        "text": "Desenvolvemos o site juntos, do design ao lançamento."
-      }
-    ],
-    "topicsTitle": "O que o briefing cobre",
-    "topics": [
-      "Objetivo e público-alvo",
-      "Estilo visual, cores e tipografia",
-      "Tom de voz e navegação",
-      "Seções e formato dos projetos",
-      "Materiais disponíveis e prazo"
-    ],
-    "questions": "18 perguntas",
-    "cta": "Preencher o briefing",
-    "note": "O formulário abre no Google Forms, em uma nova aba.",
+    "menuLabel": "Quero um site",
+    "heroCta": "Quero um site",
+    "contactCta": "Quero um site",
+    "whatsapp": "WhatsApp",
     "caseEyebrow": "Gostou?",
     "caseTitle": "Vamos criar o seu.",
-    "caseCta": "Começar o briefing"
+    "caseCta": "Quero meu site"
   }
 }

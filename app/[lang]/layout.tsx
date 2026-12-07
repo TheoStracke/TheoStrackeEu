@@ -4,8 +4,6 @@ import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/getDictionary";
 import { htmlLang, i18n, isValidLocale, ogLocale } from "@/lib/i18n";
 import { CONTACT, SITE_URL } from "@/lib/site";
-import { SmoothScroll } from "../components/providers/smooth-scroll";
-import { Cursor } from "../components/ui/cursor";
 import "../globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap", weight: ["400", "500"] });
@@ -90,10 +88,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
       </head>
       <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SmoothScroll>
-          {children}
-          <Cursor labels={dictionary.cursor} />
-        </SmoothScroll>
+        {children}
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

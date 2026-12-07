@@ -34,7 +34,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
       <Header
         lang={lang}
         page="home"
-        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, briefing: d.briefing }}
+        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, sales: d.sales }}
       />
       <ProgressHud labels={d.nav.chapters} />
 

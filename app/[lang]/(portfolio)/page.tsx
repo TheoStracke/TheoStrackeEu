@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDictionary } from "@/lib/getDictionary";
 import { isValidLocale } from "@/lib/i18n";
-import { HomePage } from "../components/home-page";
+import { HomePage } from "@/app/components/home-page";
 
 export default async function LocalizedPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;

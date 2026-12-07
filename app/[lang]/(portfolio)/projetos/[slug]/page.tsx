@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { ViewTransition } from "react";
 import { Connect } from "@/app/components/chapters/connect";
 import { FadeReveal, MaskReveal, SplitReveal } from "@/app/components/motion/reveal";
-import { BriefingInvite } from "@/app/components/briefing-invite";
+import { SalesInvite } from "@/app/components/sales-invite";
 import { Header } from "@/app/components/ui/header";
 import ptDictionary from "@/dictionaries/pt.json";
 import { getDictionary } from "@/lib/getDictionary";
@@ -52,7 +52,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/projeto
       <Header
         lang={lang}
         page="case"
-        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, briefing: d.briefing }}
+        dict={{ nav: d.nav, languageSwitcher: d.languageSwitcher, location: d.hero.location, sales: d.sales }}
       />
 
       <ViewTransition enter={PAGE_TRANSITION.enter} exit={PAGE_TRANSITION.exit} default="none">
@@ -174,7 +174,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/projeto
             </Link>
           </section>
 
-          <BriefingInvite lang={lang} dict={d.briefing} />
+          <SalesInvite lang={lang} dict={d.sales} />
 
           <Connect dict={d.contact} index="—" />
         </main>

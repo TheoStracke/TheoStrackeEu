@@ -425,42 +425,14 @@
     "description": "A new version is being prepared. The system will be back shortly.",
     "note": "Thank you for your patience."
   },
-  "briefing": {
-    "metaTitle": "Briefing — Website design",
-    "metaDescription": "Want a portfolio website with motion, performance and personality? Start with the briefing.",
+  "sales": {
     "navCta": "Get a website",
-    "menuLabel": "Build my website",
-    "eyebrow": "Briefing",
-    "title": "Let's build your website.",
-    "lead": "Portfolio websites with the same attention to detail, motion and performance as this one. It all starts with a briefing: tell me who you are, who you speak to and where you want to go.",
-    "stepsTitle": "How it works",
-    "steps": [
-      {
-        "title": "Briefing",
-        "text": "You fill in the form with your goal, audience, references and style."
-      },
-      {
-        "title": "Proposal",
-        "text": "I review your answers and come back with scope, timeline and pricing."
-      },
-      {
-        "title": "Build",
-        "text": "We build the website together, from design to launch."
-      }
-    ],
-    "topicsTitle": "What the briefing covers",
-    "topics": [
-      "Goal and target audience",
-      "Visual style, colors and typography",
-      "Tone of voice and navigation",
-      "Sections and project format",
-      "Available materials and deadline"
-    ],
-    "questions": "18 questions",
-    "cta": "Fill in the briefing",
-    "note": "The form opens in Google Forms in a new tab and is written in Portuguese.",
+    "menuLabel": "Get a website",
+    "heroCta": "Get a website",
+    "contactCta": "Get a website",
+    "whatsapp": "WhatsApp",
     "caseEyebrow": "Like it?",
     "caseTitle": "Let's build yours.",
-    "caseCta": "Start the briefing"
+    "caseCta": "I want my website"
   }
 }
