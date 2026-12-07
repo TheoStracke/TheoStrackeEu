@@ -1,48 +1,76 @@
 import clsx from "clsx";
-import { ArrowDown, Check } from "lucide-react";
-import { packages, salesConfig, type SalesCopy } from "@/content/sites";
+import { Check } from "lucide-react";
+import { plans, type PlanPrice, type SalesCopy } from "@/content/sites";
 import type { Locale } from "@/lib/i18n";
-import { fill, formatBRL, monthName } from "@/lib/sales/format";
+import { fill, formatBRL } from "@/lib/sales/format";
+import { isPromoActive } from "@/lib/sales/promo";
 import { buildWhatsAppLink } from "@/lib/sales/whatsapp";
-import { ButtonLink, QUOTE_HREF, Section, WhatsAppButton } from "./ui";
+import { PromoSwitch } from "./promo-switch";
+import { Section, WhatsAppButton } from "./ui";
 
 interface PricingProps {
   lang: Locale;
   copy: SalesCopy;
 }
 
+interface PriceProps {
+  lang: Locale;
+  t: SalesCopy["pricing"];
+  price: PlanPrice;
+  /** preço cheio riscado (só durante o lote) */
+  was?: number;
+}
+
+/** Preço de criação + parcelamento. No lote: preço cheio riscado, preço do lote e selo. */
+function Price({ lang, t, price, was }: PriceProps) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-sm text-white/65">{t.creation}</span>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {was !== undefined && (
+          <s className="font-display text-xl text-white/50 decoration-white/60">
+            <span className="sr-only">{t.was} </span>
+            {formatBRL(was, lang)}
+          </s>
+        )}
+        <span className="display text-[2.75rem] leading-none text-white">
+          {was !== undefined && <span className="sr-only">{t.now} </span>}
+          {formatBRL(price.total, lang)}
+        </span>
+        {was !== undefined && (
+          <span className="label self-center rounded-full bg-accent px-2.5 py-1 text-background">{t.promoTag}</span>
+        )}
+      </p>
+      <span className="text-base text-white/75">
+        {fill(t.installments, { count: price.count, value: formatBRL(price.installment, lang) })}
+      </span>
+    </div>
+  );
+}
+
 /**
- * Três pacotes com o do meio em destaque (ancoragem). Preço, prazo, revisões
- * e páginas só aparecem quando preenchidos em content/sites.ts.
+ * Quatro planos (o Profissional com o selo "Mais escolhido"). Cada botão
+ * abre o WhatsApp com a mensagem daquele plano. O preço do lote vale até
+ * PROMO_ENDS_AT; depois, os cards mostram só o preço cheio.
  */
 export function Pricing({ lang, copy }: PricingProps) {
   const t = copy.pricing;
-  const terms = [
-    salesConfig.installments && fill(t.installments, { count: salesConfig.installments }),
-    salesConfig.downPaymentPercent && fill(t.downPayment, { percent: salesConfig.downPaymentPercent }),
-  ].filter((line): line is string => !!line);
-  const slots = salesConfig.monthlySlots;
+  const promoActive = isPromoActive();
 
   return (
-    <Section id="pacotes" eyebrow={t.eyebrow} title={t.title} intro={<p className="text-lg text-white/75">{t.text}</p>}>
-      <ul className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-3 lg:items-stretch">
-        {packages.map((pkg) => {
-          const text = t.packages[pkg.id];
-          const meta = [
-            pkg.deliveryDays && fill(t.delivery, { days: pkg.deliveryDays }),
-            pkg.revisions && fill(t.revisions, { count: pkg.revisions }),
-            pkg.maxPages && fill(t.pages, { count: pkg.maxPages }),
-          ].filter((line): line is string => !!line);
-
+    <Section id="planos" eyebrow={t.eyebrow} title={t.title}>
+      <ul className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 min-[1360px]:grid-cols-4">
+        {plans.map((plan) => {
+          const text = t.plans[plan.id];
           return (
             <li
-              key={pkg.id}
+              key={plan.id}
               className={clsx(
-                "sales-reveal relative flex flex-col gap-8 rounded-[1.75rem] border p-7 md:p-9",
-                pkg.featured ? "border-white/60 bg-white/[0.06]" : "border-line",
+                "sales-reveal relative flex flex-col gap-7 rounded-[1.75rem] border p-7 md:p-8",
+                plan.featured ? "border-white/60 bg-white/[0.06]" : "border-line",
               )}
             >
-              {pkg.featured && (
+              {plan.featured && (
                 <span className="label absolute -top-3 left-7 rounded-full bg-white px-3 py-1.5 text-background">
                   {t.featured}
                 </span>
@@ -51,73 +79,55 @@ export function Pricing({ lang, copy }: PricingProps) {
               <div className="flex flex-col gap-3">
                 <h3 className="font-display text-2xl font-medium tracking-tight text-white md:text-3xl">{text.name}</h3>
                 <p className="text-base leading-relaxed text-white/75">{text.description}</p>
+                {text.example && <p className="font-mono text-sm break-words text-white/60">{text.example}</p>}
               </div>
 
-              <div className="flex flex-col gap-1">
-                {pkg.priceFrom ? (
-                  <>
-                    <span className="text-sm text-white/65">{t.from}</span>
-                    <span className="display text-5xl text-white">{formatBRL(pkg.priceFrom, lang)}</span>
-                  </>
+              <div className="flex flex-col gap-4">
+                {plan.price ? (
+                  <PromoSwitch
+                    initial={promoActive}
+                    promo={<Price lang={lang} t={t} price={plan.price.promo} was={plan.price.regular.total} />}
+                    regular={<Price lang={lang} t={t} price={plan.price.regular} />}
+                  />
                 ) : (
-                  <span className="display text-4xl text-white">{t.onRequest}</span>
+                  <div className="flex flex-col gap-1.5">
+                    <span className="text-sm text-white/65">{t.value}</span>
+                    <span className="display text-4xl leading-none text-white">{t.onRequest}</span>
+                  </div>
                 )}
-                {meta.length > 0 && (
-                  <ul className="mt-3 flex flex-col gap-1 text-sm text-white/75">
-                    {meta.map((line) => (
-                      <li key={line}>{line}</li>
-                    ))}
-                  </ul>
+                {plan.monthly !== null && (
+                  <p className="border-t border-line pt-4 text-base font-medium text-white">
+                    {fill(t.monthly, { value: formatBRL(plan.monthly, lang) })}
+                  </p>
                 )}
               </div>
 
-              <ul className="flex flex-col gap-3 border-t border-line pt-6">
-                {text.includes.map((item) => (
-                  <li key={item} className="flex gap-3 text-base text-white/85">
-                    <Check className="mt-0.5 size-5 shrink-0 text-white" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              {text.includes.length > 0 && (
+                <ul className="flex flex-col gap-3 border-t border-line pt-6">
+                  {text.includes.map((item) => (
+                    <li key={item} className="flex gap-3 text-base text-white/85">
+                      <Check className="mt-0.5 size-5 shrink-0 text-white" aria-hidden="true" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
-              <div className="mt-auto flex flex-col gap-2">
-                <ButtonLink
-                  href={QUOTE_HREF}
-                  variant={pkg.featured ? "primary" : "outline"}
-                  data-prefill-package={pkg.id}
-                  data-track="package_select"
-                  data-track-package={pkg.id}
-                  aria-label={`${t.cta}: ${text.name}`}
-                  icon={<ArrowDown className="size-4" aria-hidden="true" />}
-                >
-                  {t.cta}
-                </ButtonLink>
-                <WhatsAppButton
-                  href={buildWhatsAppLink({ context: "package", lang, value: text.name })}
-                  context="package"
-                  variant="ghost"
-                  aria-label={`${t.askWhatsapp}: ${text.name}`}
-                >
-                  {t.askWhatsapp}
-                </WhatsAppButton>
-              </div>
+              {text.ideal && <p className="text-sm leading-relaxed text-white/65">{text.ideal}</p>}
+
+              <WhatsAppButton
+                href={buildWhatsAppLink({ context: "plan", lang, plan: plan.id })}
+                context="plan"
+                variant={plan.featured ? "primary" : "outline"}
+                data-track-plan={plan.id}
+                className="mt-auto w-full"
+              >
+                {text.cta}
+              </WhatsAppButton>
             </li>
           );
         })}
       </ul>
-
-      {(terms.length > 0 || slots) && (
-        <div className="sales-reveal mt-8 flex flex-col gap-2 text-base text-white/80 md:flex-row md:gap-8">
-          {terms.map((line) => (
-            <p key={line}>{line}</p>
-          ))}
-          {slots && (
-            <p className="font-medium text-white">
-              {fill(t.slots, { month: monthName(slots.month, lang), count: slots.count })}
-            </p>
-          )}
-        </div>
-      )}
     </Section>
   );
 }

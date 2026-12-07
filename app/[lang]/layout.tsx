@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import { notFound } from "next/navigation";
+import { WhatsAppFloat } from "@/app/components/ui/whatsapp-float";
+import { salesCopy } from "@/content/sites";
 import { getDictionary } from "@/lib/getDictionary";
 import { htmlLang, i18n, isValidLocale, ogLocale } from "@/lib/i18n";
+import { buildWhatsAppLink } from "@/lib/sales/whatsapp";
 import { CONTACT, SITE_URL } from "@/lib/site";
 import "../globals.css";
 
@@ -65,6 +68,8 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!isValidLocale(lang)) notFound();
   const dictionary = await getDictionary(lang);
+  // botão flutuante de WhatsApp em todas as páginas (mensagem padrão no idioma)
+  const whatsappHref = buildWhatsAppLink({ context: "float", lang });
 
   // JSON-LD (Schema.org) da pessoa por trás do portfólio
   const jsonLd = {
@@ -95,6 +100,7 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
+        {whatsappHref && <WhatsAppFloat href={whatsappHref} label={salesCopy[lang].whatsapp.floatLabel} />}
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import type { Route } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 import { useScrolled } from "@/lib/use-scrolled";
 import { TsLogo, WhatsappIcon } from "../ui/icons";
@@ -15,14 +16,19 @@ interface SalesHeaderProps {
   whatsappHref: string | null;
   /** âncora do formulário (na própria página) ou rota /sites#orcamento (privacidade) */
   quoteHref: string;
+  /** faixa acima do header (lote promocional); rola junto com a página */
+  banner?: ReactNode;
 }
 
 /**
  * Header mínimo da página de vendas: logo, idioma e um único botão.
  * Menos saídas = mais conversão. Ganha fundo com blur ao rolar (sem canvas
  * atrás, o backdrop-filter aqui é barato).
+ *
+ * sticky (e não fixed): ocupa espaço no fluxo, então a faixa do lote pode
+ * ficar acima dele e o conteúdo nunca nasce escondido atrás do header.
  */
-export function SalesHeader({ lang, labels, whatsappHref, quoteHref }: SalesHeaderProps) {
+export function SalesHeader({ lang, labels, whatsappHref, quoteHref, banner }: SalesHeaderProps) {
   const scrolled = useScrolled(8);
 
   return (
@@ -33,9 +39,10 @@ export function SalesHeader({ lang, labels, whatsappHref, quoteHref }: SalesHead
       >
         {labels.skip}
       </a>
+      {banner}
       <header
         className={clsx(
-          "fixed inset-x-0 top-0 z-[160] border-b transition-[background-color,border-color] duration-300",
+          "sticky top-0 z-[160] border-b transition-[background-color,border-color] duration-300",
           scrolled ? "border-line bg-background/80 backdrop-blur-md" : "border-transparent",
         )}
       >

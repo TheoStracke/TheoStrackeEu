@@ -134,7 +134,8 @@ export function Hero({ lang, dict, salesCta }: HeroProps) {
               {point}
             </span>
           ))}
-          <span className="label ml-auto hidden items-center gap-3 text-faint md:flex">
+          {/* md:mr-12: abre espaço para o botão flutuante de WhatsApp no canto */}
+          <span className="label ml-auto hidden items-center gap-3 text-faint md:mr-12 md:flex">
             {dict.scrollHint}
             <span className="relative block h-8 w-px overflow-hidden bg-white/10" aria-hidden="true">
               <span className="absolute inset-0 bg-accent [animation:scroll-cue_2.2s_var(--ease-expo)_infinite]" />

@@ -11,6 +11,10 @@
  *  vazia) com um comentário `TODO:`, e o trecho que depende dele some sozinho.
  *  Procure por "TODO:" neste arquivo para ver tudo o que falta preencher.
  *
+ *  Lote promocional (faixa do topo + preço riscado nos planos): a data de fim
+ *  é a constante PROMO_ENDS_AT em lib/sales/promo.ts. Passou da data, tudo
+ *  volta ao preço cheio sozinho.
+ *
  *  Textos com {chaves} recebem valores na hora de renderizar
  *  (ex.: "Resposta em {time}" → "Resposta em até 24h úteis").
  */
@@ -21,30 +25,17 @@ import { CONTACT } from "@/lib/site";
 // ── 1. Configuração central ──────────────────────────────────────────────────
 
 export const salesConfig = {
-  /**
-   * TODO: número do WhatsApp só com dígitos, com DDI + DDD. Ex.: "5548999999999".
-   * Enquanto for null, todos os botões de WhatsApp ficam ocultos e o formulário
-   * envia o pedido por e-mail.
-   */
-  whatsappNumber: null as string | null,
+  /** WhatsApp só com dígitos, com DDI + DDD. null = botões de WhatsApp ocultos e formulário por e-mail. */
+  whatsappNumber: "5548984987760" as string | null,
+  /** O mesmo número, no formato que aparece na página. */
+  whatsappDisplay: "(48) 98498-7760",
   email: CONTACT.email,
   instagram: { handle: "@ts.builds", url: "https://instagram.com/ts.builds" },
   linkedin: CONTACT.linkedin,
   /** TODO: em quantas horas úteis você responde (ex.: 24). null = a frase não aparece. */
   responseHours: null as number | null,
-  /** TODO: em quantas horas úteis a proposta sai depois da conversa (ex.: 48). */
-  proposalHours: null as number | null,
   /** TODO: dias de ajustes gratuitos depois da entrega (ex.: 30). */
   supportDays: null as number | null,
-  /** TODO: parcelamento em até N vezes (ex.: 3). null = a linha não aparece. */
-  installments: null as number | null,
-  /** TODO: % de entrada para começar (ex.: 50). null = a linha não aparece. */
-  downPaymentPercent: null as number | null,
-  /**
-   * Escassez REAL apenas. Ex.: { count: 3, month: 1 } → "Agenda de janeiro: 3 vagas."
-   * Atualize todo mês ou deixe null (nada aparece). Nunca use número fictício.
-   */
-  monthlySlots: null as { count: number; month: number } | null,
   /** TODO: quantidade real de sites entregues (ex.: 12). null = o número não aparece. */
   sitesDelivered: null as number | null,
   /** Briefing longo (Google Forms): enviado DEPOIS que o cliente aceita a proposta. */
@@ -60,29 +51,53 @@ export const salesConfig = {
   ],
 } as const;
 
-// ── 2. Pacotes ───────────────────────────────────────────────────────────────
+// ── 2. Planos ────────────────────────────────────────────────────────────────
+// Preços em reais. "promo" vale até PROMO_ENDS_AT (lib/sales/promo.ts); depois
+// os cards mostram só "regular", sozinhos.
 
+export type PlanId = "essencial" | "profissional" | "completo" | "sob-medida";
+
+/** Ids antigos usados pelo pré-preenchimento do formulário de análise (lead-form). */
 export type PackageId = "landing" | "site" | "custom";
 
-export interface PackageData {
-  id: PackageId;
-  /** TODO: preço "a partir de" em reais (ex.: 1500). null = "Sob consulta". */
-  priceFrom: number | null;
-  /** TODO: prazo em dias úteis (ex.: 10). null = a linha não aparece. */
-  deliveryDays: number | null;
-  /** TODO: rodadas de revisão incluídas (ex.: 2). null = a linha não aparece. */
-  revisions: number | null;
-  /** TODO: limite de páginas (só no Site Profissional; ex.: 5). */
-  maxPages: number | null;
-  /** O do meio fica em destaque (ancoragem). */
+export interface PlanPrice {
+  /** valor à vista da criação */
+  total: number;
+  /** parcelamento: count x installment */
+  count: number;
+  installment: number;
+}
+
+export interface PlanData {
+  id: PlanId;
+  /** null = "Sob consulta" */
+  price: { regular: PlanPrice; promo: PlanPrice } | null;
+  /** mensalidade em reais; null = não se aplica */
+  monthly: number | null;
+  /** selo "Mais escolhido" */
   featured: boolean;
 }
 
-export const packages: PackageData[] = [
-  { id: "landing", priceFrom: null, deliveryDays: null, revisions: null, maxPages: null, featured: false },
-  { id: "site", priceFrom: null, deliveryDays: null, revisions: null, maxPages: null, featured: true },
-  // "Sob medida" é sempre sob consulta: deixe priceFrom null
-  { id: "custom", priceFrom: null, deliveryDays: null, revisions: null, maxPages: null, featured: false },
+export const plans: PlanData[] = [
+  {
+    id: "essencial",
+    price: { regular: { total: 297, count: 3, installment: 99 }, promo: { total: 237, count: 3, installment: 79 } },
+    monthly: 49,
+    featured: false,
+  },
+  {
+    id: "profissional",
+    price: { regular: { total: 597, count: 3, installment: 199 }, promo: { total: 477, count: 3, installment: 159 } },
+    monthly: 69,
+    featured: true,
+  },
+  {
+    id: "completo",
+    price: { regular: { total: 1196, count: 4, installment: 299 }, promo: { total: 956, count: 4, installment: 239 } },
+    monthly: 99,
+    featured: false,
+  },
+  { id: "sob-medida", price: null, monthly: null, featured: false },
 ];
 
 // ── 3. Cases (portfólio de sites) ────────────────────────────────────────────
@@ -171,14 +186,16 @@ type Cell = "yes" | "no" | "none" | string;
 export interface SalesCopy {
   meta: { title: string; description: string; ogEyebrow: string; ogTitle: string };
   nav: { skip: string; home: string; whatsapp: string; quote: string; language: string };
+  /** faixa do lote no topo ({date} = fim do lote) */
+  promo: { label: string; text: string; cta: string };
   hero: {
     eyebrow: string;
     title: string;
     subtitle: string;
-    /** acrescentado ao subtítulo quando o pacote Landing tem prazo */
-    deadline: string;
+    /** "Quero meu site" → WhatsApp */
     ctaPrimary: string;
-    ctaWhatsapp: string;
+    /** "Já tenho site" → formulário de análise gratuita */
+    ctaSecondary: string;
     response: string;
     nationwide: string;
     location: string;
@@ -218,20 +235,29 @@ export interface SalesCopy {
   pricing: {
     eyebrow: string;
     title: string;
-    text: string;
-    from: string;
+    creation: string;
+    value: string;
+    /** leitores de tela: "De R$ 297 por R$ 237" */
+    was: string;
+    now: string;
+    promoTag: string;
+    installments: string;
+    monthly: string;
     onRequest: string;
     featured: string;
-    delivery: string;
-    revisions: string;
-    pages: string;
-    cta: string;
-    askWhatsapp: string;
-    installments: string;
-    downPayment: string;
-    slots: string;
-    packages: Record<PackageId, { name: string; description: string; includes: string[] }>;
+    plans: Record<
+      PlanId,
+      {
+        name: string;
+        description: string;
+        example: string | null;
+        includes: string[];
+        ideal: string | null;
+        cta: string;
+      }
+    >;
   };
+  monthly: { eyebrow: string; title: string; items: string[]; domainQuestion: string; domainAnswer: string };
   comparison: {
     eyebrow: string;
     title: string;
@@ -243,9 +269,8 @@ export interface SalesCopy {
   process: {
     eyebrow: string;
     title: string;
-    steps: { title: string; text: string; time: string }[];
-    /** prazo do passo 2 quando proposalHours está preenchido */
-    proposalTime: string;
+    /** strong em destaque + resto da frase */
+    steps: { strong: string; rest: string }[];
     briefing: string;
     briefingCta: string;
   };
@@ -257,7 +282,6 @@ export interface SalesCopy {
     eyebrow: string;
     title: string;
     text: string;
-    whatsappTitle: string;
     whatsappCta: string;
     auditTitle: string;
     auditText: string;
@@ -326,8 +350,7 @@ export interface SalesCopy {
       emailSubject: string;
     };
   };
-  dock: { whatsapp: string; quote: string };
-  whatsapp: { hero: string; package: string; generic: string };
+  whatsapp: { generic: string; promo: string; plans: Record<PlanId, string>; floatLabel: string };
   footer: { tagline: string; privacy: string; cookies: string; portfolio: string; rights: string };
   consent: { text: string; accept: string; reject: string; privacy: string };
   privacy: { title: string; updated: string; sections: { title: string; text: string }[]; back: string };
@@ -348,14 +371,17 @@ const pt: SalesCopy = {
     quote: "Orçamento grátis",
     language: "Idioma",
   },
+  promo: {
+    label: "Lote de fim de ano:",
+    text: "20% OFF na criação até {date} · só 7 vagas",
+    cta: "Garantir minha vaga",
+  },
   hero: {
     eyebrow: "Criação de sites · Palhoça/SC",
-    title: "Criação de sites e landing pages rápidos, bonitos e feitos para vender.",
-    subtitle:
-      "Crio sites e landing pages sob medida para profissionais e pequenos negócios. Prontos para o celular, para o Google e para o WhatsApp.",
-    deadline: " Landing pages em até {days} dias úteis.",
-    ctaPrimary: "Quero meu orçamento grátis",
-    ctaWhatsapp: "Falar no WhatsApp",
+    title: "Seu site com domínio próprio. Primeira versão em 3 dias úteis.",
+    subtitle: "Pra quem vende pelo Instagram e quer parar de depender do Linktree.",
+    ctaPrimary: "Quero meu site",
+    ctaSecondary: "Já tenho site: quero a análise grátis",
     response: "Resposta em até {hours}h úteis",
     nationwide: "Atendo todo o Brasil",
     location: "Palhoça/SC",
@@ -439,49 +465,69 @@ const pt: SalesCopy = {
     ],
   },
   pricing: {
-    eyebrow: "Pacotes e investimento",
+    eyebrow: "Planos",
     title: "Escolha o ponto de partida.",
-    text: "Todo projeto recebe uma proposta fechada, sem surpresas no meio do caminho.",
-    from: "A partir de",
+    creation: "Criação",
+    value: "Valor",
+    was: "De",
+    now: "por",
+    promoTag: "no lote",
+    installments: "ou {count}x {value}",
+    monthly: "Mensalidade: {value}",
     onRequest: "Sob consulta",
     featured: "Mais escolhido",
-    delivery: "Prazo: {days} dias úteis",
-    revisions: "{count} rodadas de revisão",
-    pages: "Até {count} páginas",
-    cta: "Quero este",
-    askWhatsapp: "Perguntar no WhatsApp",
-    installments: "Parcelamento em até {count}x",
-    downPayment: "{percent}% para começar, o resto na entrega",
-    slots: "Agenda de {month}: {count} vagas.",
-    packages: {
-      landing: {
-        name: "Landing Page",
-        description: "Uma página focada em uma oferta ou serviço, feita para transformar visita em contato.",
+    plans: {
+      essencial: {
+        name: "Essencial",
+        description: "Página única: tudo numa rolagem só.",
+        example: "seunegocio.com.br",
         includes: [
           "Design exclusivo",
           "Versão para celular",
           "Botão de WhatsApp",
-          "SEO básico para o Google",
+          "SEO básico",
           "Publicação no seu domínio",
         ],
+        ideal: "Ideal pra quem quer sair do Linktree",
+        cta: "Quero o Essencial",
       },
-      site: {
-        name: "Site Profissional",
-        description: "Seu negócio completo na internet: serviços, portfólio e contato. Blog opcional.",
-        includes: [
-          "Tudo da Landing Page",
-          "Várias páginas (serviços, sobre, portfólio)",
-          "Blog opcional",
-          "Formulário de contato",
-          "Estrutura de SEO por página",
-        ],
+      profissional: {
+        name: "Profissional",
+        description: "Página principal + até 2 páginas internas.",
+        example: "+ /servicos, /contato",
+        includes: ["Tudo do Essencial", "Formulário de contato", "SEO em cada página"],
+        ideal: "Ideal pra quem precisa explicar bem o serviço",
+        cta: "Quero o Profissional",
       },
-      custom: {
+      completo: {
+        name: "Completo",
+        description: "Página principal + até 5 páginas internas.",
+        example: "+ /sobre, /portfolio, /blog…",
+        includes: ["Tudo do Profissional", "Blog ou portfólio"],
+        ideal: "Ideal pra quem quer ser achado no Google",
+        cta: "Quero o Completo",
+      },
+      "sob-medida": {
         name: "Sob medida",
-        description: "Sistemas, área de cliente e integrações para quem precisa de mais do que um site.",
-        includes: ["Sistemas web", "Área de cliente com login", "Integrações com outras ferramentas", "Painéis e relatórios"],
+        description: "Sistemas web, área de cliente com login, integrações, painéis e relatórios.",
+        example: null,
+        includes: [],
+        ideal: null,
+        cta: "Falar sobre meu projeto",
       },
     },
+  },
+  monthly: {
+    eyebrow: "Mensalidade",
+    title: "O que a mensalidade cobre.",
+    items: [
+      "Hospedagem rápida e segura",
+      "Certificado de segurança (o cadeado no navegador)",
+      "Suporte direto comigo pelo WhatsApp",
+      "Pequenos ajustes de texto e imagem todo mês",
+    ],
+    domainQuestion: "E o domínio?",
+    domainAnswer: "Está incluso na mensalidade ou você paga direto no registro.br, por cerca de R$ 40 por ano.",
   },
   comparison: {
     eyebrow: "Por que comigo",
@@ -501,20 +547,14 @@ const pt: SalesCopy = {
     eyebrow: "Como funciona",
     title: "Do primeiro oi ao site no ar.",
     steps: [
-      { title: "Conversa rápida", text: "Pelo WhatsApp ou pelo formulário. Você conta o que precisa.", time: "5 min" },
-      { title: "Proposta", text: "Envio escopo, prazo e valor por escrito, sem letras miúdas.", time: "" },
+      { strong: "Você me chama no WhatsApp.", rest: "" },
+      { strong: "Briefing rápido", rest: " sobre o seu negócio." },
       {
-        title: "Design e desenvolvimento",
-        text: "Você aprova o layout antes de eu programar. Depois da aprovação, envio um briefing completo para afinar cada detalhe.",
-        time: "",
+        strong: "Em 3 dias úteis",
+        rest: ", a primeira versão (contando a partir do briefing finalizado, com textos e imagens em mãos).",
       },
-      {
-        title: "Publicação",
-        text: "Site no ar, ajustes inclusos e orientação para você usar com tranquilidade.",
-        time: "",
-      },
+      { strong: "Ajustes e site no ar", rest: " com o seu domínio." },
     ],
-    proposalTime: "Até {hours}h úteis",
     briefing: "Já fechou comigo?",
     briefingCta: "Preencher o briefing",
   },
@@ -549,7 +589,7 @@ const pt: SalesCopy = {
       },
       {
         q: "Preciso ter domínio e hospedagem? Quanto custa por mês?",
-        a: "Não precisa ter nada antes. Eu te ajudo a registrar o domínio (o endereço do site) e cuido da hospedagem. Os custos desses serviços são de terceiros e ficam detalhados na proposta, sem mensalidade escondida.",
+        a: "Não precisa ter nada antes. Eu te ajudo a registrar o domínio (o endereço do site) e cuido da hospedagem, que já vem na mensalidade do seu plano (veja acima o que ela cobre).",
       },
       {
         q: "Vou conseguir editar o site depois?",
@@ -583,10 +623,9 @@ const pt: SalesCopy = {
   },
   closing: {
     eyebrow: "Orçamento grátis",
-    title: "Vamos tirar seu site do papel?",
-    text: "Leva menos de 1 minuto. Eu leio cada pedido pessoalmente e respondo com os próximos passos.",
-    whatsappTitle: "Prefere conversar?",
-    whatsappCta: "Me chame no WhatsApp",
+    title: "Bora começar 2027 com site?",
+    text: "Me chama no WhatsApp. Te respondo pessoalmente, sem robô.",
+    whatsappCta: "Chamar no WhatsApp",
     auditTitle: "Já tem site? Análise gratuita.",
     auditText: "Marque que já tem site e cole o endereço: eu devolvo um diagnóstico curto do que pode melhorar.",
   },
@@ -635,8 +674,7 @@ const pt: SalesCopy = {
     },
     successTitle: "Pedido pronto!",
     responseIn: " em até {hours}h úteis",
-    successWhatsapp:
-      "Abri o WhatsApp com seu pedido escrito. É só tocar em enviar que eu respondo{response}.",
+    successWhatsapp: "Abri o WhatsApp com seu pedido escrito. É só tocar em enviar que eu respondo{response}.",
     successEmail: "Abri seu e-mail com o pedido escrito. É só enviar que eu respondo{response}.",
     reopenWhatsapp: "Abrir o WhatsApp de novo",
     reopenEmail: "Abrir o e-mail de novo",
@@ -659,11 +697,16 @@ const pt: SalesCopy = {
       emailSubject: "Pedido de orçamento de site",
     },
   },
-  dock: { whatsapp: "WhatsApp", quote: "Orçamento grátis" },
   whatsapp: {
-    hero: "Oi Theo! Vi sua página e quero um orçamento de site.",
-    package: "Oi Theo! Tenho interesse no pacote {package}.",
-    generic: "Oi Theo! Quero conversar sobre um site.",
+    generic: "Oi Theo, vim pelo site e quero um site",
+    promo: "Oi Theo, quero uma vaga do lote de fim de ano",
+    plans: {
+      essencial: "Oi Theo, quero o plano Essencial",
+      profissional: "Oi Theo, quero o plano Profissional",
+      completo: "Oi Theo, quero o plano Completo",
+      "sob-medida": "Oi Theo, quero um projeto sob medida",
+    },
+    floatLabel: "Chamar no WhatsApp",
   },
   footer: {
     tagline: "Criação de sites e landing pages em Palhoça/SC, para todo o Brasil.",
@@ -726,14 +769,17 @@ const en: SalesCopy = {
     quote: "Free quote",
     language: "Language",
   },
+  promo: {
+    label: "Year-end batch:",
+    text: "20% OFF website setup until {date} · only 7 spots",
+    cta: "Claim my spot",
+  },
   hero: {
     eyebrow: "Website design · Palhoça, Brazil",
-    title: "Website and landing page design that's fast, beautiful and built to sell.",
-    subtitle:
-      "I build custom websites and landing pages for professionals and small businesses. Ready for mobile, for Google and for WhatsApp.",
-    deadline: " Landing pages in up to {days} business days.",
-    ctaPrimary: "Get my free quote",
-    ctaWhatsapp: "Chat on WhatsApp",
+    title: "Your website on your own domain. First version in 3 business days.",
+    subtitle: "For anyone who sells on Instagram and wants to stop relying on Linktree.",
+    ctaPrimary: "I want my website",
+    ctaSecondary: "I already have a site: get the free review",
     response: "Reply within {hours} business hours",
     nationwide: "Working remotely",
     location: "Palhoça, Brazil",
@@ -779,7 +825,8 @@ const en: SalesCopy = {
         name: "Isabelly Design",
         segment: "Marketing and design",
         challenge: "Bring identity, manifesto, areas of expertise and career together in one place, true to the brand.",
-        solution: "A single page with an organic green-and-cream identity, bold typography and smooth scroll animations.",
+        solution:
+          "A single page with an organic green-and-cream identity, bold typography and smooth scroll animations.",
         result: null,
         alt: "Home page of the Isabelly Design website",
       },
@@ -813,43 +860,63 @@ const en: SalesCopy = {
     ],
   },
   pricing: {
-    eyebrow: "Packages and pricing",
+    eyebrow: "Plans",
     title: "Pick your starting point.",
-    text: "Every project gets a fixed proposal, with no surprises along the way.",
-    from: "Starting at",
+    creation: "Setup",
+    value: "Price",
+    was: "Was",
+    now: "now",
+    promoTag: "year-end price",
+    installments: "or {count}x {value}",
+    monthly: "Monthly fee: {value}",
     onRequest: "On request",
     featured: "Most popular",
-    delivery: "Timeline: {days} business days",
-    revisions: "{count} revision rounds",
-    pages: "Up to {count} pages",
-    cta: "I want this one",
-    askWhatsapp: "Ask on WhatsApp",
-    installments: "Pay in up to {count} installments",
-    downPayment: "{percent}% to start, the rest on delivery",
-    slots: "{month} schedule: {count} spots.",
-    packages: {
-      landing: {
-        name: "Landing Page",
-        description: "One page focused on a single offer or service, built to turn visits into contacts.",
-        includes: ["Custom design", "Mobile version", "WhatsApp button", "Basic SEO for Google", "Launch on your domain"],
+    plans: {
+      essencial: {
+        name: "Essential",
+        description: "Single page: everything in one scroll.",
+        example: "yourbusiness.com",
+        includes: ["Custom design", "Mobile version", "WhatsApp button", "Basic SEO", "Launch on your domain"],
+        ideal: "Ideal if you want to move off Linktree",
+        cta: "I want Essential",
       },
-      site: {
-        name: "Professional Website",
-        description: "Your whole business online: services, portfolio and contact. Optional blog.",
-        includes: [
-          "Everything in Landing Page",
-          "Multiple pages (services, about, portfolio)",
-          "Optional blog",
-          "Contact form",
-          "Per-page SEO structure",
-        ],
+      profissional: {
+        name: "Professional",
+        description: "Main page + up to 2 inner pages.",
+        example: "+ /services, /contact",
+        includes: ["Everything in Essential", "Contact form", "SEO on every page"],
+        ideal: "Ideal if you need to explain your service well",
+        cta: "I want Professional",
       },
-      custom: {
+      completo: {
+        name: "Complete",
+        description: "Main page + up to 5 inner pages.",
+        example: "+ /about, /portfolio, /blog…",
+        includes: ["Everything in Professional", "Blog or portfolio"],
+        ideal: "Ideal if you want to be found on Google",
+        cta: "I want Complete",
+      },
+      "sob-medida": {
         name: "Custom",
-        description: "Systems, client areas and integrations for when you need more than a website.",
-        includes: ["Web systems", "Client area with login", "Integrations with other tools", "Dashboards and reports"],
+        description: "Web systems, client areas with login, integrations, dashboards and reports.",
+        example: null,
+        includes: [],
+        ideal: null,
+        cta: "Talk about my project",
       },
     },
+  },
+  monthly: {
+    eyebrow: "Monthly fee",
+    title: "What the monthly fee covers.",
+    items: [
+      "Fast, secure hosting",
+      "Security certificate (the padlock in the browser)",
+      "Direct support with me on WhatsApp",
+      "Small text and image tweaks every month",
+    ],
+    domainQuestion: "What about the domain?",
+    domainAnswer: "It's either included in the monthly fee or you pay registro.br directly, around R$ 40 a year.",
   },
   comparison: {
     eyebrow: "Why me",
@@ -869,16 +936,14 @@ const en: SalesCopy = {
     eyebrow: "How it works",
     title: "From first hello to a live website.",
     steps: [
-      { title: "Quick chat", text: "On WhatsApp or through the form. Tell me what you need.", time: "5 min" },
-      { title: "Proposal", text: "Scope, timeline and price in writing, no fine print.", time: "" },
+      { strong: "You message me on WhatsApp.", rest: "" },
+      { strong: "Quick briefing", rest: " about your business." },
       {
-        title: "Design and development",
-        text: "You approve the layout before I code it. After approval, I send a detailed brief to get every detail right.",
-        time: "",
+        strong: "In 3 business days",
+        rest: ", the first version (counted from the finished briefing, with texts and images in hand).",
       },
-      { title: "Launch", text: "Site live, adjustments included and guidance so you can use it with confidence.", time: "" },
+      { strong: "Adjustments and site live", rest: " on your domain." },
     ],
-    proposalTime: "Within {hours} business hours",
     briefing: "Already hired me?",
     briefingCta: "Fill in the brief",
   },
@@ -913,7 +978,7 @@ const en: SalesCopy = {
       },
       {
         q: "Do I need a domain and hosting? What's the monthly cost?",
-        a: "You don't need anything beforehand. I help you register the domain (your site's address) and take care of hosting. Those are third-party costs, detailed in the proposal, with no hidden fees.",
+        a: "You don't need anything beforehand. I help you register the domain (your site's address) and take care of hosting, which comes with your plan's monthly fee (see above what it covers).",
       },
       {
         q: "Will I be able to edit the site later?",
@@ -947,12 +1012,12 @@ const en: SalesCopy = {
   },
   closing: {
     eyebrow: "Free quote",
-    title: "Shall we get your website off the ground?",
-    text: "It takes less than a minute. I read every request myself and reply with the next steps.",
-    whatsappTitle: "Rather talk?",
-    whatsappCta: "Message me on WhatsApp",
+    title: "Ready to start 2027 with a website?",
+    text: "Message me on WhatsApp. I reply personally, no bots.",
+    whatsappCta: "Chat on WhatsApp",
     auditTitle: "Already have a site? Free review.",
-    auditText: "Tell me you already have a site and paste the address: I'll send back a short diagnosis of what to improve.",
+    auditText:
+      "Tell me you already have a site and paste the address: I'll send back a short diagnosis of what to improve.",
   },
   form: {
     progress: "Step {step} of 2",
@@ -973,7 +1038,12 @@ const en: SalesCopy = {
     business: "Type of business",
     businessPlaceholder: "E.g. dental clinic",
     deadline: "Desired timeline",
-    deadlines: { asap: "As soon as possible", month: "Within 1 month", quarter: "In 1 to 3 months", flexible: "No rush" },
+    deadlines: {
+      asap: "As soon as possible",
+      month: "Within 1 month",
+      quarter: "In 1 to 3 months",
+      flexible: "No rush",
+    },
     budget: "Budget range",
     budgetUnsure: "Not sure yet",
     budgetUpTo: "Up to {max}",
@@ -1022,11 +1092,16 @@ const en: SalesCopy = {
       emailSubject: "Website quote request",
     },
   },
-  dock: { whatsapp: "WhatsApp", quote: "Free quote" },
   whatsapp: {
-    hero: "Hi Theo! I saw your page and I'd like a website quote.",
-    package: "Hi Theo! I'm interested in the {package} package.",
-    generic: "Hi Theo! I'd like to talk about a website.",
+    generic: "Hi Theo, I came from your website and I want a website",
+    promo: "Hi Theo, I'd like a spot in the year-end batch",
+    plans: {
+      essencial: "Hi Theo, I want the Essential plan",
+      profissional: "Hi Theo, I want the Professional plan",
+      completo: "Hi Theo, I want the Complete plan",
+      "sob-medida": "Hi Theo, I'd like a custom project",
+    },
+    floatLabel: "Chat on WhatsApp",
   },
   footer: {
     tagline: "Website and landing page design from Palhoça, Brazil.",
@@ -1086,14 +1161,17 @@ const es: SalesCopy = {
     quote: "Presupuesto gratis",
     language: "Idioma",
   },
+  promo: {
+    label: "Lote de fin de año:",
+    text: "20% OFF en la creación hasta el {date} · solo 7 cupos",
+    cta: "Asegurar mi cupo",
+  },
   hero: {
     eyebrow: "Creación de sitios · Palhoça, Brasil",
-    title: "Creación de sitios y landing pages rápidos, bonitos y hechos para vender.",
-    subtitle:
-      "Creo sitios y landing pages a medida para profesionales y pequeños negocios. Listos para el celular, para Google y para WhatsApp.",
-    deadline: " Landing pages en hasta {days} días hábiles.",
-    ctaPrimary: "Quiero mi presupuesto gratis",
-    ctaWhatsapp: "Hablar por WhatsApp",
+    title: "Tu sitio con dominio propio. Primera versión en 3 días hábiles.",
+    subtitle: "Para quien vende por Instagram y quiere dejar de depender de Linktree.",
+    ctaPrimary: "Quiero mi sitio",
+    ctaSecondary: "Ya tengo sitio: quiero el análisis gratis",
     response: "Respuesta en hasta {hours}h hábiles",
     nationwide: "Trabajo en remoto",
     location: "Palhoça, Brasil",
@@ -1109,7 +1187,8 @@ const es: SalesCopy = {
       "Un sitio con aspecto amateur que no transmite confianza.",
       "Ninguna forma fácil de contactarte, y se va con la competencia.",
     ],
-    closing: "Cada uno de estos detalles te cuesta clientes todos los días. Un sitio profesional resuelve los cuatro a la vez.",
+    closing:
+      "Cada uno de estos detalles te cuesta clientes todos los días. Un sitio profesional resuelve los cuatro a la vez.",
   },
   solution: {
     eyebrow: "Lo que recibes",
@@ -1138,8 +1217,10 @@ const es: SalesCopy = {
       isabelly: {
         name: "Isabelly Design",
         segment: "Marketing y diseño",
-        challenge: "Reunir identidad, manifiesto, áreas de trabajo y trayectoria en un solo lugar, con la cara de la marca.",
-        solution: "Página única con identidad orgánica en verde y crema, tipografía marcada y animaciones suaves al hacer scroll.",
+        challenge:
+          "Reunir identidad, manifiesto, áreas de trabajo y trayectoria en un solo lugar, con la cara de la marca.",
+        solution:
+          "Página única con identidad orgánica en verde y crema, tipografía marcada y animaciones suaves al hacer scroll.",
         result: null,
         alt: "Página de inicio del sitio de Isabelly Design",
       },
@@ -1173,49 +1254,69 @@ const es: SalesCopy = {
     ],
   },
   pricing: {
-    eyebrow: "Paquetes e inversión",
+    eyebrow: "Planes",
     title: "Elige tu punto de partida.",
-    text: "Cada proyecto recibe una propuesta cerrada, sin sorpresas en el camino.",
-    from: "Desde",
+    creation: "Creación",
+    value: "Valor",
+    was: "Antes",
+    now: "ahora",
+    promoTag: "en el lote",
+    installments: "o {count}x {value}",
+    monthly: "Mensualidad: {value}",
     onRequest: "A consultar",
     featured: "El más elegido",
-    delivery: "Plazo: {days} días hábiles",
-    revisions: "{count} rondas de revisión",
-    pages: "Hasta {count} páginas",
-    cta: "Quiero este",
-    askWhatsapp: "Preguntar por WhatsApp",
-    installments: "Hasta {count} cuotas",
-    downPayment: "{percent}% para empezar, el resto en la entrega",
-    slots: "Agenda de {month}: {count} cupos.",
-    packages: {
-      landing: {
-        name: "Landing Page",
-        description: "Una página enfocada en una oferta o servicio, hecha para convertir visitas en contactos.",
+    plans: {
+      essencial: {
+        name: "Esencial",
+        description: "Página única: todo en un solo scroll.",
+        example: "tunegocio.com",
         includes: [
           "Diseño exclusivo",
           "Versión para celular",
           "Botón de WhatsApp",
-          "SEO básico para Google",
+          "SEO básico",
           "Publicación en tu dominio",
         ],
+        ideal: "Ideal para dejar Linktree",
+        cta: "Quiero el Esencial",
       },
-      site: {
-        name: "Sitio Profesional",
-        description: "Tu negocio completo en internet: servicios, portafolio y contacto. Blog opcional.",
-        includes: [
-          "Todo lo de la Landing Page",
-          "Varias páginas (servicios, sobre mí, portafolio)",
-          "Blog opcional",
-          "Formulario de contacto",
-          "Estructura de SEO por página",
-        ],
+      profissional: {
+        name: "Profesional",
+        description: "Página principal + hasta 2 páginas internas.",
+        example: "+ /servicios, /contacto",
+        includes: ["Todo lo del Esencial", "Formulario de contacto", "SEO en cada página"],
+        ideal: "Ideal para explicar bien tu servicio",
+        cta: "Quiero el Profesional",
       },
-      custom: {
+      completo: {
+        name: "Completo",
+        description: "Página principal + hasta 5 páginas internas.",
+        example: "+ /sobre, /portafolio, /blog…",
+        includes: ["Todo lo del Profesional", "Blog o portafolio"],
+        ideal: "Ideal para que te encuentren en Google",
+        cta: "Quiero el Completo",
+      },
+      "sob-medida": {
         name: "A medida",
-        description: "Sistemas, área de clientes e integraciones para quien necesita más que un sitio.",
-        includes: ["Sistemas web", "Área de clientes con login", "Integraciones con otras herramientas", "Paneles e informes"],
+        description: "Sistemas web, área de clientes con login, integraciones, paneles e informes.",
+        example: null,
+        includes: [],
+        ideal: null,
+        cta: "Hablar de mi proyecto",
       },
     },
+  },
+  monthly: {
+    eyebrow: "Mensualidad",
+    title: "Qué cubre la mensualidad.",
+    items: [
+      "Hosting rápido y seguro",
+      "Certificado de seguridad (el candado en el navegador)",
+      "Soporte directo conmigo por WhatsApp",
+      "Pequeños ajustes de texto e imagen cada mes",
+    ],
+    domainQuestion: "¿Y el dominio?",
+    domainAnswer: "Está incluido en la mensualidad o lo pagas directo en registro.br, por unos R$ 40 al año.",
   },
   comparison: {
     eyebrow: "Por qué conmigo",
@@ -1235,16 +1336,14 @@ const es: SalesCopy = {
     eyebrow: "Cómo funciona",
     title: "Del primer hola al sitio en línea.",
     steps: [
-      { title: "Charla rápida", text: "Por WhatsApp o por el formulario. Me cuentas lo que necesitas.", time: "5 min" },
-      { title: "Propuesta", text: "Te envío alcance, plazo y valor por escrito, sin letra chica.", time: "" },
+      { strong: "Me escribes por WhatsApp.", rest: "" },
+      { strong: "Briefing rápido", rest: " sobre tu negocio." },
       {
-        title: "Diseño y desarrollo",
-        text: "Apruebas el diseño antes de que lo programe. Tras la aprobación, te envío un briefing completo para afinar cada detalle.",
-        time: "",
+        strong: "En 3 días hábiles",
+        rest: ", la primera versión (contando desde el briefing terminado, con textos e imágenes en mano).",
       },
-      { title: "Publicación", text: "Sitio en línea, ajustes incluidos y orientación para usarlo con tranquilidad.", time: "" },
+      { strong: "Ajustes y sitio en línea", rest: " con tu dominio." },
     ],
-    proposalTime: "Hasta {hours}h hábiles",
     briefing: "¿Ya trabajamos juntos?",
     briefingCta: "Completar el briefing",
   },
@@ -1279,7 +1378,7 @@ const es: SalesCopy = {
       },
       {
         q: "¿Necesito dominio y hosting? ¿Cuánto cuesta por mes?",
-        a: "No necesitas tener nada antes. Te ayudo a registrar el dominio (la dirección del sitio) y me encargo del hosting. Esos costos son de terceros y van detallados en la propuesta, sin mensualidades ocultas.",
+        a: "No necesitas tener nada antes. Te ayudo a registrar el dominio (la dirección del sitio) y me encargo del hosting, que ya viene en la mensualidad de tu plan (arriba ves lo que cubre).",
       },
       {
         q: "¿Podré editar el sitio después?",
@@ -1313,12 +1412,12 @@ const es: SalesCopy = {
   },
   closing: {
     eyebrow: "Presupuesto gratis",
-    title: "¿Hacemos realidad tu sitio?",
-    text: "Toma menos de 1 minuto. Leo cada pedido personalmente y respondo con los próximos pasos.",
-    whatsappTitle: "¿Prefieres conversar?",
-    whatsappCta: "Escríbeme por WhatsApp",
+    title: "¿Arrancamos 2027 con sitio web?",
+    text: "Escríbeme por WhatsApp. Te respondo personalmente, sin bots.",
+    whatsappCta: "Hablar por WhatsApp",
     auditTitle: "¿Ya tienes sitio? Análisis gratis.",
-    auditText: "Marca que ya tienes sitio y pega la dirección: te devuelvo un diagnóstico corto de lo que se puede mejorar.",
+    auditText:
+      "Marca que ya tienes sitio y pega la dirección: te devuelvo un diagnóstico corto de lo que se puede mejorar.",
   },
   form: {
     progress: "Paso {step} de 2",
@@ -1388,11 +1487,16 @@ const es: SalesCopy = {
       emailSubject: "Pedido de presupuesto de sitio",
     },
   },
-  dock: { whatsapp: "WhatsApp", quote: "Presupuesto gratis" },
   whatsapp: {
-    hero: "¡Hola Theo! Vi tu página y quiero un presupuesto de sitio.",
-    package: "¡Hola Theo! Me interesa el paquete {package}.",
-    generic: "¡Hola Theo! Quiero hablar sobre un sitio.",
+    generic: "Hola Theo, vine por el sitio y quiero un sitio web",
+    promo: "Hola Theo, quiero un cupo del lote de fin de año",
+    plans: {
+      essencial: "Hola Theo, quiero el plan Esencial",
+      profissional: "Hola Theo, quiero el plan Profesional",
+      completo: "Hola Theo, quiero el plan Completo",
+      "sob-medida": "Hola Theo, quiero un proyecto a medida",
+    },
+    floatLabel: "Hablar por WhatsApp",
   },
   footer: {
     tagline: "Creación de sitios y landing pages desde Palhoça, Brasil.",

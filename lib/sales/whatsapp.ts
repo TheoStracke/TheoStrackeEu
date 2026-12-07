@@ -1,29 +1,29 @@
-import { salesConfig, salesCopy } from "@/content/sites";
+import { salesConfig, salesCopy, type PlanId } from "@/content/sites";
 import type { Locale } from "@/lib/i18n";
-import { fill, whatsappUrl } from "./format";
+import { whatsappUrl } from "./format";
 
 // ── Links de WhatsApp com mensagem pré-preenchida por origem ──
 
-export type WhatsAppContext = "hero" | "header" | "dock" | "closing" | "package";
+export type WhatsAppContext = "hero" | "header" | "float" | "closing" | "promo" | "plan";
 
 interface WhatsAppLinkOptions {
   context: WhatsAppContext;
   lang: Locale;
-  /** nome do pacote (contexto "package") */
-  value?: string;
+  /** plano escolhido (contexto "plan") */
+  plan?: PlanId;
 }
 
-/** Monta o texto padrão de cada origem (content/sites.ts → whatsapp). */
-function messageFor({ context, lang, value }: WhatsAppLinkOptions): string {
+/** Texto de cada origem (content/sites.ts → whatsapp). Sem origem específica: mensagem padrão. */
+function messageFor({ context, lang, plan }: WhatsAppLinkOptions): string {
   const t = salesCopy[lang].whatsapp;
-  if (context === "package" && value) return fill(t.package, { package: value });
-  if (context === "hero" || context === "header") return t.hero;
+  if (context === "plan" && plan) return t.plans[plan];
+  if (context === "promo") return t.promo;
   return t.generic;
 }
 
 /**
- * https://wa.me/{número}?text=... — ou null enquanto o número não estiver
- * configurado (os botões de WhatsApp se escondem sozinhos).
+ * https://wa.me/{número}?text=... (texto codificado) — ou null se o número
+ * não estiver configurado (os botões de WhatsApp se escondem sozinhos).
  */
 export function buildWhatsAppLink(options: WhatsAppLinkOptions): string | null {
   const number = salesConfig.whatsappNumber;

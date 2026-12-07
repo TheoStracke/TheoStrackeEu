@@ -1,4 +1,19 @@
-import { ArrowDown, ArrowUpRight, Check, Gauge, Headset, MessageCircle, Minus, Palette, Plus, Search, ShieldCheck, Sparkles, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Check,
+  Gauge,
+  Globe,
+  Headset,
+  MessageCircle,
+  Minus,
+  Palette,
+  Plus,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import type { Route } from "next";
 import Link from "next/link";
@@ -18,17 +33,18 @@ interface SectionProps {
 export function SectionCta({ lang, copy, location }: SectionProps & { location: string }) {
   return (
     <div className="sales-reveal container-editorial flex flex-col gap-3 pb-4 sm:flex-row sm:items-center">
+      <WhatsAppButton href={buildWhatsAppLink({ context: "closing", lang })} context={location} variant="primary">
+        {copy.hero.ctaPrimary}
+      </WhatsAppButton>
       <ButtonLink
         href={QUOTE_HREF}
+        variant="ghost"
         data-track="cta_click"
         data-track-location={location}
         icon={<ArrowDown className="size-4" aria-hidden="true" />}
       >
-        {copy.hero.ctaPrimary}
+        {copy.hero.ctaSecondary}
       </ButtonLink>
-      <WhatsAppButton href={buildWhatsAppLink({ context: "closing", lang })} context={location} variant="ghost">
-        {copy.hero.ctaWhatsapp}
-      </WhatsAppButton>
     </div>
   );
 }
@@ -240,24 +256,42 @@ export function Comparison({ copy }: Pick<SectionProps, "copy">) {
 
 // ── 3.9 Como funciona ──
 
+/** O que a mensalidade cobre + a pergunta do domínio. */
+export function MonthlyFee({ copy }: Pick<SectionProps, "copy">) {
+  const t = copy.monthly;
+  return (
+    <Section id="mensalidade" eyebrow={t.eyebrow} title={t.title}>
+      <div className="mt-12 grid gap-4 md:mt-16 lg:grid-cols-[1.5fr_1fr]">
+        <ul className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+          {t.items.map((item) => (
+            <li key={item} className="sales-reveal flex gap-4 bg-background p-6 md:p-8">
+              <Check className="mt-1 size-5 shrink-0 text-white" aria-hidden="true" />
+              <span className="text-lg leading-snug text-white">{item}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="sales-reveal flex flex-col gap-4 rounded-2xl border border-line p-6 md:p-8">
+          <Globe className="size-7 text-white" strokeWidth={1.5} aria-hidden="true" />
+          <h3 className="font-display text-xl font-medium tracking-tight text-white md:text-2xl">{t.domainQuestion}</h3>
+          <p className="text-base leading-relaxed text-white/75 md:text-lg">{t.domainAnswer}</p>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 export function Process({ copy }: Pick<SectionProps, "copy">) {
   const t = copy.process;
-  const times = t.steps.map((step, i) =>
-    i === 1 && salesConfig.proposalHours ? fill(t.proposalTime, { hours: salesConfig.proposalHours }) : step.time,
-  );
   return (
     <Section id="processo" eyebrow={t.eyebrow} title={t.title}>
       <ol className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line md:mt-16 md:grid-cols-2 lg:grid-cols-4">
         {t.steps.map((step, i) => (
-          <li key={step.title} className="sales-reveal flex flex-col gap-6 bg-background p-6 md:p-8">
-            <div className="flex items-center justify-between gap-4">
-              <span className="display text-5xl text-white">{String(i + 1).padStart(2, "0")}</span>
-              {times[i] && <span className="label rounded-full border border-line px-3 py-1.5 text-white/70">{times[i]}</span>}
-            </div>
-            <div className="flex flex-col gap-3">
-              <h3 className="font-display text-xl font-medium tracking-tight text-white md:text-2xl">{step.title}</h3>
-              <p className="text-base leading-relaxed text-white/75">{step.text}</p>
-            </div>
+          <li key={step.strong} className="sales-reveal flex flex-col gap-6 bg-background p-6 md:p-8">
+            <span className="display text-5xl text-white">{String(i + 1).padStart(2, "0")}</span>
+            <p className="text-lg leading-relaxed text-white/75 md:text-xl">
+              <strong className="font-display font-medium tracking-tight text-white">{step.strong}</strong>
+              {step.rest}
+            </p>
           </li>
         ))}
       </ol>

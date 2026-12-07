@@ -1,5 +1,5 @@
 import { ArrowDown, Clock, Globe, MapPin } from "lucide-react";
-import { cases, packages, salesConfig, type SalesCopy } from "@/content/sites";
+import { cases, salesConfig, type SalesCopy } from "@/content/sites";
 import type { Locale } from "@/lib/i18n";
 import { fill } from "@/lib/sales/format";
 import { buildWhatsAppLink } from "@/lib/sales/whatsapp";
@@ -12,14 +12,13 @@ interface HeroProps {
 }
 
 /**
- * Primeira tela: h1 com a palavra-chave, promessa, CTAs e linha de confiança
- * cabem sem rolar em 390×844. O mockup vem abaixo no mobile e ao lado no desktop.
+ * Primeira tela: h1 com a promessa, subtítulo, CTAs e linha de confiança
+ * cabem sem rolar em 390×844 (mesmo com a faixa do lote acima do header).
+ * CTA principal: WhatsApp. Secundário: formulário de análise gratuita. O mockup vem abaixo no mobile e ao lado no desktop.
  * Sem animação de entrada: o LCP (título) pinta no primeiro frame.
  */
 export function SalesHero({ lang, copy }: HeroProps) {
   const t = copy.hero;
-  const landingDays = packages.find((p) => p.id === "landing")?.deliveryDays ?? null;
-  const subtitle = landingDays ? t.subtitle + fill(t.deadline, { days: landingDays }) : t.subtitle;
   const showcase = cases.find((c) => c.kind === "site");
 
   const trust = [
@@ -32,7 +31,7 @@ export function SalesHero({ lang, copy }: HeroProps) {
     <section
       id="inicio"
       aria-labelledby="inicio-title"
-      className="container-editorial grid items-center gap-12 pb-16 pt-24 md:pt-32 lg:min-h-svh lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24"
+      className="container-editorial grid items-center gap-12 pb-16 pt-8 md:pt-12 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24"
     >
       <div className="flex flex-col gap-6 md:gap-8">
         <p className="label text-white/65">{t.eyebrow}</p>
@@ -42,20 +41,21 @@ export function SalesHero({ lang, copy }: HeroProps) {
         >
           {t.title}
         </h1>
-        <p className="max-w-xl text-base leading-relaxed text-white/80 md:text-xl md:leading-relaxed">{subtitle}</p>
+        <p className="max-w-xl text-base leading-relaxed text-white/80 md:text-xl md:leading-relaxed">{t.subtitle}</p>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <WhatsAppButton href={buildWhatsAppLink({ context: "hero", lang })} context="hero" variant="primary">
+            {t.ctaPrimary}
+          </WhatsAppButton>
           <ButtonLink
             href={QUOTE_HREF}
+            variant="outline"
             data-track="cta_click"
             data-track-location="hero"
             icon={<ArrowDown className="size-4" aria-hidden="true" />}
           >
-            {t.ctaPrimary}
+            {t.ctaSecondary}
           </ButtonLink>
-          <WhatsAppButton href={buildWhatsAppLink({ context: "hero", lang })} context="hero">
-            {t.ctaWhatsapp}
-          </WhatsAppButton>
         </div>
 
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/70">

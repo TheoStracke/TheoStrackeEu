@@ -14,13 +14,6 @@ export function formatBRL(value: number, lang: Locale): string {
   );
 }
 
-/** Nome do mês (1–12) no idioma, em minúsculas no pt/es como manda a gramática. */
-export function monthName(month: number, lang: Locale): string {
-  return new Intl.DateTimeFormat(htmlLang[lang], { month: "long", timeZone: "UTC" }).format(
-    new Date(Date.UTC(2000, month - 1, 1)),
-  );
-}
-
 /** https://wa.me/{número}?text=... (sem depender do conteúdo: usado também no cliente). */
 export function whatsappUrl(number: string, text: string): string {
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
