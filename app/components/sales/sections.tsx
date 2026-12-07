@@ -346,7 +346,7 @@ export function About({ lang, copy }: SectionProps) {
       <div className="grid items-center gap-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
         <div className="sales-reveal relative aspect-square w-full max-w-sm overflow-hidden rounded-[clamp(1.25rem,3vw,2rem)] bg-white/5">
           <Image
-            src="/images/theo.jpg"
+            src="/images/theo.webp"
             alt={t.photoAlt}
             fill
             sizes="(min-width: 768px) 24rem, 90vw"

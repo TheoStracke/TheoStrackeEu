@@ -72,7 +72,7 @@ function structuredData(lang: Locale, copy: SalesCopy) {
     name: "Theo Stracke",
     description: copy.meta.description,
     url,
-    image: `${SITE_URL}/images/theo.jpg`,
+    image: `${SITE_URL}/images/theo.webp`,
     email: salesConfig.email,
     ...(salesConfig.whatsappNumber && { telephone: `+${salesConfig.whatsappNumber}` }),
     address: { "@type": "PostalAddress", addressLocality: "Palhoça", addressRegion: "SC", addressCountry: "BR" },
