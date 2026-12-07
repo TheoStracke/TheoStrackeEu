@@ -42,6 +42,7 @@ export function SalesHeader({ lang, labels, whatsappHref, quoteHref }: SalesHead
         <div className="container-editorial flex h-16 items-center justify-between gap-3 md:h-20">
           <Link
             href={`/${lang}` as Route}
+            prefetch={false}
             aria-label={labels.home}
             className="flex min-h-12 min-w-12 items-center text-white"
           >

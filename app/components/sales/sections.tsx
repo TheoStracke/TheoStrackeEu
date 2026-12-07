@@ -368,6 +368,7 @@ export function About({ lang, copy }: SectionProps) {
           ))}
           <Link
             href={`/${lang}` as Route}
+            prefetch={false}
             className="inline-flex min-h-12 w-fit items-center gap-2 text-base text-white underline underline-offset-4 hover:no-underline"
           >
             {t.portfolio}

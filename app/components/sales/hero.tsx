@@ -38,7 +38,7 @@ export function SalesHero({ lang, copy }: HeroProps) {
         <p className="label text-white/65">{t.eyebrow}</p>
         <h1
           id="inicio-title"
-          className="display text-[clamp(2.15rem,6.2vw+0.6rem,5.25rem)] leading-[0.95] text-balance text-white"
+          className="display text-[clamp(2.15rem,6.2vw+0.6rem,5.25rem)] leading-[0.95] text-balance text-white lg:text-[clamp(2.75rem,5vw+0.25rem,5.25rem)]"
         >
           {t.title}
         </h1>

@@ -32,7 +32,8 @@ function CaseLink({ item, lang, copy }: { item: CaseData; lang: Locale; copy: Sa
     );
   }
   return (
-    <Link href={`/${lang}/projetos/${item.link.slug}` as Route} className={linkClass}>
+    // prefetch desligado: o portfólio traz GSAP, Lenis e Three, que esta página não precisa
+    <Link href={`/${lang}/projetos/${item.link.slug}` as Route} prefetch={false} className={linkClass}>
       {copy.caseStudy}
       <ArrowRight className="size-4" aria-hidden="true" />
     </Link>

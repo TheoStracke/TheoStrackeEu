@@ -72,7 +72,7 @@ export function SalesFooter({ lang, copy, hasTrackers }: SalesFooterProps) {
 
         <ul className="flex flex-col text-base">
           <li>
-            <Link href={`/${lang}` as Route} className={linkClass}>
+            <Link href={`/${lang}` as Route} prefetch={false} className={linkClass}>
               {t.portfolio}
             </Link>
           </li>
