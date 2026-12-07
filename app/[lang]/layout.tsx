@@ -81,12 +81,18 @@ export default async function LangLayout({ children, params }: LayoutProps<"/[la
   };
 
   return (
-    <html lang={htmlLang[lang]} suppressHydrationWarning>
+    // variáveis do next/font no <html>: os tokens do @theme (--font-sans, --font-display)
+    // vivem no :root e só resolvem se --font-inter etc. existirem no mesmo elemento
+    <html
+      lang={htmlLang[lang]}
+      className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* marca a presença de JS antes da pintura: revelações começam ocultas sem flash */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>
-      <body className={`${inter.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
+      <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         {children}
         <div className="grain" aria-hidden="true" />
