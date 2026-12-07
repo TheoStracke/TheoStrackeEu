@@ -11,6 +11,7 @@ import { Header } from "@/app/components/ui/header";
 import ptDictionary from "@/dictionaries/pt.json";
 import { getDictionary } from "@/lib/getDictionary";
 import { i18n, isValidLocale } from "@/lib/i18n";
+import { buildWhatsAppLink } from "@/lib/sales/whatsapp";
 import { PAGE_TRANSITION } from "@/lib/transitions";
 
 export const dynamicParams = false;
@@ -176,7 +177,16 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/projeto
 
           <SalesInvite lang={lang} dict={d.sales} />
 
-          <Connect dict={d.contact} index="—" />
+          <Connect
+            dict={d.contact}
+            index="—"
+            sales={{
+              lang,
+              cta: d.sales.contactCta,
+              whatsapp: d.sales.whatsapp,
+              whatsappHref: buildWhatsAppLink({ context: "closing", lang }),
+            }}
+          />
         </main>
       </ViewTransition>
     </>

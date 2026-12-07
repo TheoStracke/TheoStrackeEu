@@ -1,8 +1,11 @@
 "use client";
 
-import { ArrowDownRight } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import type { Locale } from "@/lib/i18n";
 import { useIntroPhase } from "@/lib/intro";
 import { usePrefersReducedMotion } from "@/lib/media";
 import type { Dictionary } from "@/types/dictionary";
@@ -13,10 +16,13 @@ import { useStageKeyframe } from "../stage/use-stage-keyframe";
 import { TsLogo } from "../ui/icons";
 
 interface HeroProps {
+  lang: Locale;
   dict: Dictionary["hero"];
+  /** CTA principal: leva à página de vendas (/sites) */
+  salesCta: string;
 }
 
-export function Hero({ dict }: HeroProps) {
+export function Hero({ lang, dict, salesCta }: HeroProps) {
   const ref = useRef<HTMLElement>(null);
   const active = useIntroPhase() !== "loading";
   const reduced = usePrefersReducedMotion();
@@ -84,17 +90,30 @@ export function Hero({ dict }: HeroProps) {
             delay={1.05}
             className="flex flex-col items-start gap-6 md:items-end"
           >
-            <Magnetic>
-              <button
-                type="button"
-                data-cursor="view"
-                onClick={() => scrollTo("#projects", { duration: 2.6 })}
-                className="label group flex items-center gap-4 rounded-full bg-accent py-4 pl-7 pr-5 text-background transition-[gap] duration-500 ease-expo hover:gap-6"
-              >
-                {dict.cta}
-                <ArrowDownRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-[-45deg]" />
-              </button>
-            </Magnetic>
+            <div className="flex flex-wrap items-center gap-3 md:justify-end">
+              <Magnetic>
+                <Link
+                  href={`/${lang}/sites` as Route}
+                  transitionTypes={["nav-forward"]}
+                  data-cursor="open"
+                  className="label group flex items-center gap-4 rounded-full bg-accent py-4 pl-7 pr-5 text-background transition-[gap] duration-500 ease-expo hover:gap-6"
+                >
+                  {salesCta}
+                  <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-45" />
+                </Link>
+              </Magnetic>
+              <Magnetic>
+                <button
+                  type="button"
+                  data-cursor="view"
+                  onClick={() => scrollTo("#projects", { duration: 2.6 })}
+                  className="label group flex items-center gap-4 rounded-full border border-white/30 py-4 pl-7 pr-5 text-white transition-[gap,border-color] duration-500 ease-expo hover:gap-6 hover:border-white"
+                >
+                  {dict.cta}
+                  <ArrowDownRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-[-45deg]" />
+                </button>
+              </Magnetic>
+            </div>
             <p className="label flex items-center gap-3 text-muted">
               <span className="size-1.5 rounded-full bg-accent [animation:pulse-dot_2.4s_ease-in-out_infinite]" />
               {dict.availability}

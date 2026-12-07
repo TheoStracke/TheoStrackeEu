@@ -1,21 +1,26 @@
 "use client";
 
 import { ArrowUp, ArrowUpRight, MapPin } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import { useRef } from "react";
+import type { Locale } from "@/lib/i18n";
 import { CONTACT } from "@/lib/site";
 import type { Dictionary } from "@/types/dictionary";
 import { Magnetic } from "../motion/magnetic";
 import { FadeReveal, SplitReveal } from "../motion/reveal";
 import { useScrollTo } from "../providers/smooth-scroll";
 import { useStageKeyframe } from "../stage/use-stage-keyframe";
-import { GithubIcon, LinkedinIcon } from "../ui/icons";
+import { GithubIcon, LinkedinIcon, WhatsappIcon } from "../ui/icons";
 
 interface ConnectProps {
   dict: Dictionary["contact"];
   index: string;
+  /** CTAs comerciais ao lado do e-mail: "Quero um site" e WhatsApp (null = sem número) */
+  sales: { lang: Locale; cta: string; whatsapp: string; whatsappHref: string | null };
 }
 
-export function Connect({ dict, index }: ConnectProps) {
+export function Connect({ dict, index, sales }: ConnectProps) {
   const ref = useRef<HTMLElement>(null);
   const scrollTo = useScrollTo();
   useStageKeyframe("connect", ref);
@@ -39,16 +44,46 @@ export function Connect({ dict, index }: ConnectProps) {
         </SplitReveal>
 
         <FadeReveal className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
-          <Magnetic strength={0.15}>
-            <a
-              href={`mailto:${CONTACT.email}`}
-              data-cursor="open"
-              className="group flex items-center gap-4 font-display text-[clamp(1.4rem,3.4vw,3rem)] font-medium tracking-tight text-white"
-            >
-              <span className="link-underline pb-1">{CONTACT.email}</span>
-              <ArrowUpRight className="size-[0.8em] text-accent transition-transform duration-500 ease-expo group-hover:rotate-45" />
-            </a>
-          </Magnetic>
+          <div className="flex flex-col gap-8">
+            <Magnetic strength={0.15}>
+              <a
+                href={`mailto:${CONTACT.email}`}
+                data-cursor="open"
+                className="group flex items-center gap-4 font-display text-[clamp(1.4rem,3.4vw,3rem)] font-medium tracking-tight text-white"
+              >
+                <span className="link-underline pb-1">{CONTACT.email}</span>
+                <ArrowUpRight className="size-[0.8em] text-accent transition-transform duration-500 ease-expo group-hover:rotate-45" />
+              </a>
+            </Magnetic>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Magnetic>
+                <Link
+                  href={`/${sales.lang}/sites` as Route}
+                  transitionTypes={["nav-forward"]}
+                  data-cursor="open"
+                  className="label group flex items-center gap-4 rounded-full bg-accent py-4 pl-7 pr-5 text-background"
+                >
+                  {sales.cta}
+                  <ArrowUpRight className="size-4 transition-transform duration-500 ease-expo group-hover:rotate-45" />
+                </Link>
+              </Magnetic>
+              {sales.whatsappHref && (
+                <Magnetic>
+                  <a
+                    href={sales.whatsappHref}
+                    target="_blank"
+                    rel="noopener"
+                    data-cursor="visit"
+                    className="label flex items-center gap-3 rounded-full border border-white/30 py-4 pl-6 pr-7 text-white transition-colors duration-500 hover:border-white"
+                  >
+                    <WhatsappIcon className="size-4" />
+                    {sales.whatsapp}
+                  </a>
+                </Magnetic>
+              )}
+            </div>
+          </div>
 
           <ul className="flex items-center gap-3">
             {socials.map(({ label, href, Icon }) => (

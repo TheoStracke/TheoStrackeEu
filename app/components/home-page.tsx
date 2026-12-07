@@ -1,6 +1,7 @@
 import { ViewTransition } from "react";
 import { CHAPTERS, formatIndex } from "@/lib/chapters";
 import type { Locale } from "@/lib/i18n";
+import { buildWhatsAppLink } from "@/lib/sales/whatsapp";
 import { PAGE_TRANSITION } from "@/lib/transitions";
 import type { ChapterId, Dictionary } from "@/types/dictionary";
 import { About } from "./chapters/about";
@@ -40,7 +41,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
 
       <ViewTransition enter={PAGE_TRANSITION.enter} exit={PAGE_TRANSITION.exit} default="none">
         <main id="main">
-          <Hero dict={d.hero} />
+          <Hero lang={lang} dict={d.hero} salesCta={d.sales.heroCta} />
           <About dict={d.about} index={indexOf("about")} />
           <Education dict={d.education} index={indexOf("education")} />
           <Army dict={d.army} index={indexOf("army")} />
@@ -49,7 +50,17 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           <Vellum dict={d.vellum} index={indexOf("vellum")} lang={lang} />
           <Unna dict={d.unna} index={indexOf("unna")} />
           <Projects dict={d.projects} index={indexOf("projects")} lang={lang} />
-          <Connect dict={d.contact} index={indexOf("connect")} />
+          <Connect
+            dict={d.contact}
+            index={indexOf("connect")}
+            sales={{
+              lang,
+              cta: d.sales.contactCta,
+              whatsapp: d.sales.whatsapp,
+              // montado no servidor: o conteúdo da página de vendas não entra no bundle da home
+              whatsappHref: buildWhatsAppLink({ context: "closing", lang }),
+            }}
+          />
         </main>
       </ViewTransition>
       <HashScroll />
