@@ -10,10 +10,12 @@ interface LanguageSwitcherProps {
   current: Locale;
   label: string;
   className?: string;
+  /** classes extras de cada link (ex.: alvo de toque de 48px na página de vendas) */
+  linkClassName?: string;
 }
 
 /** Troca de idioma preservando a rota atual (/pt/projetos/x → /en/projetos/x). */
-export function LanguageSwitcher({ current, label, className }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ current, label, className, linkClassName }: LanguageSwitcherProps) {
   const pathname = usePathname() ?? `/${current}`;
   const rest = pathname.replace(/^\/(pt|en|es)(?=\/|$)/, "");
 
@@ -30,7 +32,8 @@ export function LanguageSwitcher({ current, label, className }: LanguageSwitcher
             scroll={false}
             className={clsx(
               "label rounded-full px-2.5 py-1.5 transition-colors duration-500",
-              active ? "text-white" : "text-white/45 hover:text-white",
+              active ? "text-white" : "text-white/60 hover:text-white",
+              linkClassName,
             )}
           >
             {locale}

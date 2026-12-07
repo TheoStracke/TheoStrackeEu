@@ -173,6 +173,25 @@ html.has-cursor * {
   }
 }
 
+/* Página de vendas (/sites): entrada de seção só com CSS, guiada pela rolagem.
+   Sem suporte a animation-timeline ou com reduced-motion, o conteúdo fica parado e visível. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .sales-reveal {
+      animation: sales-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
+@keyframes sales-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
 @keyframes pulse-dot {
   0%,
   100% {
